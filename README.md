@@ -10,12 +10,17 @@ Site pessoal de notícias financeiras de António. Atualiza-se sozinho todos os 
 ## Como funciona
 
 1. O GitHub Actions corre o workflow `.github/workflows/atualizar.yml` todos os dias às 06:15 UTC (06:15 ou 07:15 em Lisboa, conforme a hora de verão).
-2. O script `scripts/gerar_site.py` (só biblioteca padrão do Python) lê os feeds, limpa os resumos, remove duplicados, classifica por tema e escreve `site/index.html`.
+2. O script `scripts/gerar_site.py` (só biblioteca padrão do Python) lê os feeds, limpa os resumos, remove duplicados, classifica por tema, traduz as notícias internacionais para português, busca as imagens e escreve `site/index.html`.
 3. O GitHub Pages publica a pasta `site/`.
 
 Para atualizar na hora: no GitHub, abrir **Actions → Atualizar notícias diárias → Run workflow**.
 
 Para testar localmente: `python scripts/gerar_site.py` e abrir `site/index.html`.
+
+## Tradução e imagens
+
+- **Tradução:** as notícias das fontes em inglês (BBC Business, CNBC, MarketWatch) são traduzidas para português de Portugal com o Google Translate público (sem chave). Se falhar, o script tenta o MyMemory; se ambos falharem, mantém o texto original e a página é gerada na mesma. As fontes em português aparecem primeiro dentro de cada tema.
+- **Imagens:** cada cartão mostra a imagem do feed (`media:content`, `media:thumbnail`, `enclosure`) ou a `og:image` da página da notícia. As imagens são servidas em WebP com 680 px de largura através do weserv.nl (grátis, sem chave) e carregam com `loading="lazy"`. Se uma imagem não carregar, o cartão fica sem imagem, sem espaço vazio.
 
 ## Alterar fontes ou temas
 

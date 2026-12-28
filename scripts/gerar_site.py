@@ -7,9 +7,12 @@ from __future__ import annotations
 
 import concurrent.futures
 import html
+import json
 import re
 import sys
+import threading
 import unicodedata
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
@@ -108,6 +111,165 @@ def limpar_html(texto: str) -> str:
     texto = re.sub(r"(?s)<[^>]+>", " ", texto)
     texto = html.unescape(texto)
     return re.sub(r"\s+", " ", texto).strip()
+
+
+MRSS = "{http://search.yahoo.com/mrss/}"
+ITUNES = "{http://www.itunes.com/dtds/podcast-1.0.dtd}"
+CONTENT_NS = "{http://purl.org/rss/1.0/modules/content/}"
+DIMENSAO_URL = re.compile(r"[/_-](\d{2,3})x(\d{2,3})(?:[^0-9]|$)")
+
+
+def _dimensao_valida(url: str, largura, altura) -> bool:
+    try:
+        w = int(largura) if largura else 0
+        h = int(altura) if altura else 0
+    except (TypeError, ValueError):
+        w = h = 0
+    if (w and w < 300) or (h and h < 300):
+        return False
+    m = DIMENSAO_URL.search(url)
+    if m and (int(m.group(1)) < 300 or int(m.group(2)) < 300):
+        return False
+    return True
+
+
+def imagem_do_item(item: ET.Element) -> str:
+    """Imagem do próprio feed: media:content, media:thumbnail, enclosure, itunes ou <img> no conteúdo."""
+    candidatos: list[tuple[str, int, int]] = []
+    for el in item.iter():
+        tag = el.tag
+        if tag in (MRSS + "content", MRSS + "thumbnail"):
+            url = el.get("url") or ""
+            tipo = (el.get("type") or el.get("medium") or "").lower()
+            if not url or (tag == MRSS + "content" and tipo and "image" not in tipo):
+                continue
+            largura, altura = el.get("width") or "", el.get("height") or ""
+        elif tag == "enclosure":
+            url = el.get("url") or ""
+            tipo = (el.get("type") or "").lower()
+            if not url or (tipo and not tipo.startswith("image/")):
+                continue
+            largura, altura = el.get("width") or "", el.get("height") or ""
+        elif tag == ITUNES + "image":
+            url = el.get("href") or (el.text or "").strip()
+            largura = altura = ""
+            if not url:
+                continue
+        else:
+            continue
+        url = html.unescape(url).strip()
+        if not url.startswith("http") or not _dimensao_valida(url, largura, altura):
+            continue
+        try:
+            area = (int(largura) if largura else 0) * (int(altura) if altura else 0)
+        except (TypeError, ValueError):
+            area = 0
+        candidatos.append((url, area, len(candidatos)))
+    for tag in ("description", CONTENT_NS + "encoded"):
+        bruto = (item.findtext(tag) or "").replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", '"')
+        for m in re.finditer(r'<img\b[^>]*?\bsrc=["\']([^"\']+)["\']', bruto, re.I):
+            url = html.unescape(m.group(1)).strip()
+            if url.startswith("http") and _dimensao_valida(url, None, None):
+                candidatos.append((url, 0, len(candidatos)))
+    if not candidatos:
+        return ""
+    candidatos.sort(key=lambda c: (-c[1], c[2]))
+    return candidatos[0][0]
+
+
+def url_imagem_leve(url: str) -> str:
+    """Pede ao weserv.nl (grátis, sem chave) uma versão WebP com 680 px de largura."""
+    if url.startswith("http"):
+        alvo = url.split("://", 1)[1]
+    else:
+        alvo = url
+    if alvo.startswith("image.cnbcfm.com/"):
+        # A CNBC bloqueia intermediários; pedimos-lhe o tamanho certo diretamente.
+        partes = urllib.parse.urlsplit(url)
+        params = dict(urllib.parse.parse_qsl(partes.query))
+        params.update({"w": "680", "h": "383"})
+        return urllib.parse.urlunsplit((partes.scheme, partes.netloc, partes.path, urllib.parse.urlencode(params), ""))
+    return "https://images.weserv.nl/?" + urllib.parse.urlencode({"url": alvo, "w": 680, "output": "webp", "q": 70})
+
+
+def imagem_da_pagina(url: str) -> str:
+    """Lê a meta og:image (ou twitter:image) da página da notícia."""
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/html,application/xhtml+xml"})
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            pagina = resp.read(250000).decode("utf-8", "replace")
+    except Exception:
+        return ""
+    for padrao in (
+        r'<meta[^>]+(?:property|name)=["\']og:image(?::url)?["\'][^>]+content=["\']([^"\']+)',
+        r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+(?:property|name)=["\']og:image(?::url)?["\']',
+        r'<meta[^>]+(?:property|name)=["\']twitter:image["\'][^>]+content=["\']([^"\']+)',
+    ):
+        m = re.search(padrao, pagina, re.I)
+        if m:
+            img = html.unescape(m.group(1)).strip()
+            if img.startswith("//"):
+                img = "https:" + img
+            elif img.startswith("/"):
+                img = urllib.parse.urljoin(url, img)
+            if img.startswith("http"):
+                return img
+    return ""
+
+
+GTX_URL = "https://translate.googleapis.com/translate_a/single"
+MYMEMORY_URL = "https://api.mymemory.translated.net/get"
+_estado_traducao = {"google_falhas": 0}
+_lock_traducao = threading.Lock()
+
+
+def _obter_json(url: str):
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(req, timeout=15) as resp:
+        return json.loads(resp.read().decode("utf-8", "replace"))
+
+
+def _traduzir_google(texto: str) -> str:
+    params = urllib.parse.urlencode({"client": "gtx", "sl": "en", "tl": "pt-PT", "dt": "t", "q": texto})
+    dados = _obter_json(GTX_URL + "?" + params)
+    partes = [p[0] for p in dados[0] if p and p[0]]
+    return html.unescape("".join(partes)).strip()
+
+
+def _traduzir_mymemory(texto: str) -> str:
+    params = urllib.parse.urlencode({"q": texto[:480], "langpair": "en|pt-PT"})
+    dados = _obter_json(MYMEMORY_URL + "?" + params)
+    if dados.get("responseStatus") != 200:
+        return ""
+    saida = (dados.get("responseData") or {}).get("translatedText") or ""
+    if "MYMEMORY WARNING" in saida.upper():
+        return ""
+    return html.unescape(saida).strip()
+
+
+def traduzir(texto: str) -> str:
+    """Traduz EN -> PT-PT com o Google Translate público; se falhar, tenta o MyMemory; senão devolve o original."""
+    if not texto or not texto.strip():
+        return texto
+    with _lock_traducao:
+        usar_google = _estado_traducao["google_falhas"] < 4
+    servicos = [_traduzir_google, _traduzir_mymemory] if usar_google else [_traduzir_mymemory, _traduzir_google]
+    for servico in servicos:
+        for _ in range(2):
+            try:
+                saida = servico(texto)
+                if servico is _traduzir_google:
+                    with _lock_traducao:
+                        _estado_traducao["google_falhas"] = 0
+                if saida and saida.lower() != texto.lower():
+                    return saida
+                break
+            except Exception:
+                if servico is _traduzir_google:
+                    with _lock_traducao:
+                        _estado_traducao["google_falhas"] += 1
+                continue
+    return texto
 
 
 def limpar_resumo(texto: str) -> str:
@@ -232,6 +394,7 @@ def ler_feed(config) -> list[dict]:
             "idioma": idioma,
             "tema": tema,
             "data": data,
+            "imagem": imagem_do_item(item),
         })
     return noticias
 
@@ -257,6 +420,7 @@ def ler_feed_atom(nome, itens, idioma, tema_omissao, so_financas):
         noticias.append({
             "titulo": titulo, "link": link, "resumo": truncar(resumo),
             "fonte": nome, "idioma": idioma, "tema": tema, "data": data,
+            "imagem": imagem_do_item(item),
         })
     return noticias
 
@@ -304,6 +468,8 @@ def selecionar(noticias: list[dict], agora: datetime) -> dict[str, list[dict]]:
         if not dentro:
             limite = agora - timedelta(hours=JANELA_FALLBACK_HORAS)
             dentro = [n for n in candidatos if n["data"] >= limite]
+        # Fontes em português primeiro; dentro de cada grupo, mais recentes primeiro.
+        dentro.sort(key=lambda n: (0 if n["idioma"] == "pt" else 1, -n["data"].timestamp()))
         # Limita por fonte para o resumo ser variado.
         por_fonte: dict[str, list[dict]] = {}
         escolhidas: list[dict] = []
@@ -316,6 +482,25 @@ def selecionar(noticias: list[dict], agora: datetime) -> dict[str, list[dict]]:
                 break
         por_tema[tema] = escolhidas
     return por_tema
+
+
+def preparar_itens(por_tema: dict[str, list[dict]]) -> None:
+    """Traduz para português as notícias em inglês e completa imagens com og:image da página."""
+    itens = [n for lista in por_tema.values() for n in lista]
+
+    def trabalho(n: dict) -> None:
+        if n["idioma"] != "pt":
+            try:
+                n["titulo"] = traduzir(n["titulo"])
+                if n["resumo"]:
+                    n["resumo"] = truncar(traduzir(n["resumo"]))
+            except Exception as e:
+                print(f"[aviso] tradução falhou para {n['link']}: {e}", file=sys.stderr)
+        if not n.get("imagem"):
+            n["imagem"] = imagem_da_pagina(n["link"])
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+        list(pool.map(trabalho, itens))
 
 
 def hora_curta(dt: datetime, agora: datetime) -> str:
@@ -371,6 +556,8 @@ article.noticia{background:var(--card);border:1px solid var(--line);border-radiu
 article.noticia h3{margin:0 0 5px;font-size:1.08rem;line-height:1.32;letter-spacing:-.01em;font-weight:700}
 article.noticia h3 a{color:inherit;text-decoration:none}
 article.noticia h3 a:hover,article.noticia h3 a:focus{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+article.noticia figure.foto{margin:0 0 10px;border-radius:10px;overflow:hidden;background:var(--chip);aspect-ratio:16/9}
+article.noticia figure.foto img{display:block;width:100%;height:100%;object-fit:cover}
 article.noticia p.resumo{margin:0 0 8px;color:var(--muted);font-size:.92rem;line-height:1.45}
 article.noticia .meta{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:.78rem;color:var(--muted)}
 article.noticia .fonte{background:var(--accent-soft);color:var(--accent);font-weight:700;padding:2px 8px;border-radius:999px}
@@ -402,9 +589,20 @@ def gerar_html(por_tema: dict[str, list[dict]], agora: datetime, total: int, fal
         cartoes = []
         for n in lista:
             resumo = f'<p class="resumo">{esc(n["resumo"])}</p>' if n["resumo"] else ""
+            foto = ""
+            if n.get("imagem"):
+                foto = (
+                    '<figure class="foto">'
+                    f'<img src="{esc(url_imagem_leve(n["imagem"]))}" data-orig="{esc(n["imagem"])}" '
+                    f'alt="{esc(n["titulo"])}" width="680" height="383" loading="lazy" decoding="async" '
+                    'referrerpolicy="no-referrer" '
+                    "onerror=\"if(!this.dataset.f){this.dataset.f='1';this.src=this.dataset.orig}else{var f=this.closest('figure');if(f)f.remove()}\">"
+                    '</figure>'
+                )
             cartoes.append(
                 '<article class="noticia">'
                 f'<h3><a href="{esc(n["link"])}" target="_blank" rel="noopener noreferrer">{esc(n["titulo"])}</a></h3>'
+                f'{foto}'
                 f'{resumo}'
                 '<p class="meta">'
                 f'<span class="fonte">{esc(n["fonte"])}</span>'
@@ -455,7 +653,7 @@ def gerar_html(por_tema: dict[str, list[dict]], agora: datetime, total: int, fal
 <main class="wrap" id="topo">
 {''.join(secoes)}
 <footer class="rodape">
-  <p>{total} notícias de {len(FEEDS)} fontes públicas: Jornal de Negócios, ECO, InfoMoney, BBC Business, CNBC e MarketWatch. Os títulos e resumos pertencem às fontes originais e podem estar em inglês; toque num título para ler a notícia completa.</p>
+  <p>{total} notícias de {len(FEEDS)} fontes públicas: Jornal de Negócios, ECO, InfoMoney, BBC Business, CNBC e MarketWatch. Os títulos e resumos das fontes internacionais são traduzidos automaticamente para português e podem ter pequenos erros; toque num título para ler a notícia completa na fonte original.</p>
   {nota}
   <p>Esta página é gerada automaticamente todos os dias de manhã e não tem publicidade nem rastreio.</p>
   <p>© {ano} · Página pessoal de António</p>
@@ -472,6 +670,8 @@ def main() -> int:
     noticias, erros = recolher(agora)
     por_tema = selecionar(noticias, agora)
     total = sum(len(v) for v in por_tema.values())
+    if total:
+        preparar_itens(por_tema)
     if total == 0:
         print("Sem notícias: nenhuma fonte respondeu ou nenhuma notícia recente foi encontrada. A página anterior fica intacta.", file=sys.stderr)
         return 1
