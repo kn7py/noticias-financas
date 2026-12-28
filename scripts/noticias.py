@@ -15,6 +15,7 @@ from config import (
     MAX_SECUNDARIAS_POR_TEMA, TEMAS, USER_AGENT,
 )
 from filtros import PADROES, STOPWORDS, e_dos_eua, e_ruido
+from setores import setores_do_item
 from util import (
     imagem_da_pagina, imagem_do_item, limpar_html, limpar_resumo, sem_acentos, traduzir, truncar,
 )
@@ -295,6 +296,8 @@ def montar_selecao(grupos: list[list[dict]]) -> dict[str, list[dict]]:
             vistas.add(m["fonte"])
             outras.append((m["fonte"], m["link"]))
         rep["outras"] = outras[:4]
+        rep["eua"] = dos_eua
+        rep["setores"] = setores_do_item(rep["titulo"], rep.get("resumo", ""))
         preparados.append((dos_eua, rep))
     # EUA primeiro; fontes locais só preenchem o resto, com limite.
     preparados.sort(key=lambda c: (
