@@ -9,7 +9,7 @@ import unicodedata
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 
 from config import LISBOA, LIMITE_RESUMO, MESES, MESES_LONGOS, USER_AGENT
 
@@ -228,3 +228,35 @@ def iso_local(dt: datetime) -> str:
 
 def esc(texto: str) -> str:
     return html.escape(texto, quote=True)
+
+
+def cotacoes_wall_street() -> list[dict]:
+    """Últimos fechos dos três índices de Wall Street (Yahoo Finance, sem chave)."""
+    saida: list[dict] = []
+    for nome, simbolo in (("S&P 500", "^GSPC"), ("Nasdaq", "^IXIC"), ("Dow Jones", "^DJI")):
+        try:
+            url = (
+                "https://query1.finance.yahoo.com/v8/finance/chart/"
+                + urllib.parse.quote(simbolo) + "?range=5d&interval=1d"
+            )
+            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+            with urllib.request.urlopen(req, timeout=12) as resp:
+                dados = json.loads(resp.read().decode("utf-8", "replace"))
+            serie = dados["chart"]["result"][0]
+            fechos = serie["indicators"]["quote"][0]["close"]
+            pares = [(m, f) for m, f in zip(serie["timestamp"], fechos) if f is not None]
+            if len(pares) < 2:
+                continue
+            marca, fecho = pares[-1]
+            anterior = pares[-2][1]
+            if not anterior:
+                continue
+            saida.append({
+                "nome": nome,
+                "valor": fecho,
+                "variacao": (fecho - anterior) / anterior * 100,
+                "data": datetime.fromtimestamp(marca, tz=timezone.utc),
+            })
+        except Exception:
+            continue
+    return saida
