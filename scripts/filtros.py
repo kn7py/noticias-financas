@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import re
 
-from config import PALAVRAS
+from config import FONTES_EUA, PALAVRAS
 from util import sem_acentos
 
 FINANCEIRAS = {p for palavras in PALAVRAS.values() for p in palavras} | {
@@ -58,6 +58,9 @@ RUIDO = {
     "utente", "utentes", "medico", "medicos", "enfermeiros", "professores", "legistas", "morreu",
     "morte", "obito", "funeral", "ferias", "praia", "praias", "moda", "beleza", "horoscopo",
     "culinaria", "passageiros", "comboios", "ferroviarios", "turista", "turistas", "presentes",
+    # opinião e colunas de conselhos pessoais
+    "opiniao", "artigo de opiniao", "meu irmao", "minhas irmas", "meu pai", "minha mae", "meu marido",
+    "minha mulher", "meu filho", "minha filha", "meus pais", "seguro de viagem",
     # o mesmo ruído em inglês (títulos das fontes internacionais)
     "election", "elections", "electoral", "parliament", "lawmakers", "senate", "senator", "congress",
     "campaign", "candidate", "government", "minister", "attack", "attacks", "war", "military",
@@ -71,6 +74,8 @@ RUIDO = {
     "fire", "hospital", "patient", "patients", "doctors", "nurses", "teachers", "died", "death",
     "funeral", "holiday", "holidays", "beach", "beauty", "horoscope", "passengers", "railway", "rail",
     "trains", "tourists", "tourist", "travellers", "weather", "storm", "la nina", "el nino",
+    "opinion", "my brother", "my sister", "my husband", "my wife", "my son", "my daughter", "my mom",
+    "my dad", "my parents", "travel insurance", "medicare",
 }
 
 # Categorias que indicam claramente entretenimento, desporto ou sociedade.
@@ -102,7 +107,33 @@ PADROES = {
 FINANCEIRAS.discard("governo")
 PADRAO_FINANCEIRO = re.compile(r"\b(?:" + "|".join(re.escape(p) for p in sorted(FINANCEIRAS, key=len, reverse=True)) + r")\b")
 PADRAO_RUIDO = re.compile(r"\b(?:" + "|".join(re.escape(p) for p in sorted(RUIDO, key=len, reverse=True)) + r")\b")
+# Palavras que mostram ligação ao mercado dos EUA.
+EUA = {
+    "wall street", "wall st", "s&p 500", "s&p", "nasdaq", "dow jones", "nyse", "fed", "federal reserve",
+    "reserva federal", "fomc", "powell", "treasury", "yields", "tesouro", "eua", "estados unidos",
+    "u.s.", "america", "american", "trump", "tarifas", "tariffs", "dolar", "dollar", "nvidia", "apple",
+    "tesla", "microsoft", "alphabet", "google", "amazon", "meta", "openai", "bitcoin", "cripto",
+    "crypto", "oil", "petroleo", "brent", "gold", "ouro", "cpi", "pce", "payrolls", "earnings", "ipo",
+    "bonds", "obrigacoes", "stocks", "acoes", "shares", "sec", "silicon valley", "etf", "fundos",
+    "10-year", "2-year", "yield", "indices", "index", "bank of america", "jpmorgan", "goldman sachs",
+    "morgan stanley", "citigroup", "wells fargo", "berkshire", "boeing", "intel", "amd", "qualcomm",
+}
+PADRAO_EUA = re.compile(r"\b(?:" + "|".join(re.escape(p) for p in sorted(EUA, key=len, reverse=True)) + r")\b")
+
+
+def e_dos_eua(fonte: str, titulo: str, resumo: str) -> bool:
+    """Verdadeiro para notícias de fontes dos EUA ou sobre o mercado americano."""
+    if fonte in FONTES_EUA:
+        return True
+    return bool(PADRAO_EUA.search(sem_acentos(f"{titulo} {resumo[:250]}")))
+
+
 PADRAO_VIDEO_TITULO = re.compile(r"^\s*(watch|assista)\b")
+PADRAO_OPINIAO_TITULO = re.compile(r"^\s*(opinion|opiniao|artigo de opiniao|editorial|commentary)\b")
+PADRAO_RUIDO_FORTE = re.compile(
+    r"\b(opiniao|opinion|travel insurance|seguro de viagem|my brother|my sister|my husband|my wife|"
+    r"my son|my daughter|my mom|my dad|meu irmao|minhas irmas|meu pai|minha mae)\b"
+)
 PADRAO_POLITICA_TITULO = re.compile(
     r"\b(parlamento|assembleia da republica|deputados|requerimento|audicao parlamentar|comissao parlamentar|"
     r"chama ministro|ministro ao parlamento)\b"
@@ -117,7 +148,9 @@ def e_ruido(titulo: str, categoria: str, resumo: str) -> bool:
     """Verdadeiro para assuntos fora de finanças: política, entretenimento, desporto, casos sociais."""
     alvo_titulo = sem_acentos(titulo)
     alvo = sem_acentos(f"{titulo} {resumo[:300]}")
-    if PADRAO_VIDEO_TITULO.search(alvo_titulo):
+    if PADRAO_VIDEO_TITULO.search(alvo_titulo) or PADRAO_OPINIAO_TITULO.search(alvo_titulo):
+        return True
+    if PADRAO_RUIDO_FORTE.search(alvo_titulo):
         return True
     if PADRAO_POLITICA_TITULO.search(alvo_titulo) and not PADRAO_ORCAMENTO.search(alvo_titulo):
         return True
