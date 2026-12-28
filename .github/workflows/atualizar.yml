@@ -1,9 +1,10 @@
-name: Atualizar notícias diárias
+name: Atualizar notícias duas vezes por dia
 
 on:
   schedule:
-    # Todos os dias às 06:15 UTC (06:15 no inverno e 07:15 no verão, hora de Lisboa).
+    # Duas vezes por dia: 06:15 UTC (manhã em Lisboa) e 21:45 UTC (depois do fecho de Wall Street).
     - cron: "15 6 * * *"
+    - cron: "45 21 * * *"
   workflow_dispatch: {}
 
 permissions:
