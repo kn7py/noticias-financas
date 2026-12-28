@@ -144,7 +144,7 @@ def gerar_html(por_tema: dict[str, list[dict]], agora: datetime, total: int, fal
 <main class="wrap" id="topo">
 {''.join(secoes)}
 <footer class="rodape">
-  <p>{total} notícias de {len(FEEDS)} fontes públicas: Jornal de Negócios, ECO, InfoMoney, BBC Business, CNBC e MarketWatch. Os títulos e resumos das fontes internacionais são traduzidos automaticamente para português e podem ter pequenos erros; toque num título para ler a notícia completa na fonte original.</p>
+  <p>{total} notícias de {len(FEEDS)} fontes públicas, com foco no mercado dos EUA (Wall Street, Fed, empresas e tecnologia): CNBC, MarketWatch, Investing.com e BBC Business, mais Jornal de Negócios, ECO e InfoMoney. Os títulos e resumos das fontes internacionais são traduzidos automaticamente para português e podem ter pequenos erros; toque num título para ler a notícia completa na fonte original.</p>
   {nota}
   <p>Esta página é gerada automaticamente todos os dias de manhã e não tem publicidade nem rastreio.</p>
   <p>© {ano} · Página pessoal de António</p>
