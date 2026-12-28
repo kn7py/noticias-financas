@@ -21,11 +21,21 @@ FEEDS = [
     ("Jornal de Negócios", "https://www.jornaldenegocios.pt/rss", "pt", "economia", False),
     ("ECO", "https://eco.sapo.pt/feed/", "pt", "economia", False),
     ("InfoMoney", "https://www.infomoney.com.br/feed/", "pt", "economia", True),
+    ("CNBC Markets", "https://www.cnbc.com/id/20910258/device/rss/rss.html", "en", "mercados", False),
+    ("CNBC Business", "https://www.cnbc.com/id/10001147/device/rss/rss.html", "en", "empresas", False),
+    ("CNBC Economy", "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664", "en", "economia", False),
+    ("CNBC Top", "https://www.cnbc.com/id/100003114/device/rss/rss.html", "en", "mundo", False),
+    ("MarketWatch", "https://feeds.content.dowjones.io/public/rss/mw_topstories", "en", "mercados", False),
+    ("MarketWatch Bulletins", "https://feeds.content.dowjones.io/public/rss/mw_bulletins", "en", "mercados", False),
+    ("Investing.com", "https://www.investing.com/rss/news_25.rss", "en", "mercados", False),
     ("BBC Business", "https://feeds.bbci.co.uk/news/business/rss.xml", "en", "mundo", False),
-    ("CNBC Business", "https://www.cnbc.com/id/10001147/device/rss/rss.html", "en", "mundo", False),
-    ("CNBC Economy", "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664", "en", "mundo", False),
-    ("MarketWatch", "https://feeds.content.dowjones.io/public/rss/mw_marketpulse", "en", "mercados", False),
 ]
+
+# Fontes centradas no mercado dos EUA (têm prioridade).
+FONTES_EUA = {
+    "CNBC Markets", "CNBC Business", "CNBC Economy",
+    "MarketWatch", "MarketWatch Bulletins", "Investing.com",
+}
 
 # Categorias que indicam opinião, publicidade ou assuntos não financeiros.
 CATEGORIAS_EXCLUIDAS = {
@@ -84,5 +94,7 @@ JANELA_HORAS = 72
 JANELA_FALLBACK_HORAS = 24 * 7
 MAX_POR_TEMA = 12
 MAX_POR_FONTE = 5
+MAX_POR_FONTE_SECUNDARIA = 1
+MAX_SECUNDARIAS_POR_TEMA = 3
 CANDIDATOS_POR_TEMA = 30
-CANDIDATOS_POR_FONTE = 8
+CANDIDATOS_POR_FONTE = 12
