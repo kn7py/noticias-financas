@@ -1,6 +1,6 @@
 # Finanças do Dia
 
-Site pessoal de notícias financeiras de António. Atualiza-se sozinho todos os dias, sem computador ligado.
+Site pessoal de notícias financeiras de António. Atualiza-se sozinho duas vezes por dia, sem computador ligado.
 
 - **Site:** https://kn7py.github.io/noticias-financas/
 - **Foco:** o mercado dos EUA (Wall Street, Fed, empresas e tecnologia). As notícias dos EUA aparecem primeiro; as fontes portuguesas e a BBC preenchem no máximo 3 cartões por tema.
@@ -10,11 +10,11 @@ Site pessoal de notícias financeiras de António. Atualiza-se sozinho todos os 
 
 ## Como funciona
 
-1. O GitHub Actions corre o workflow `.github/workflows/atualizar.yml` todos os dias às 06:15 UTC (06:15 ou 07:15 em Lisboa, conforme a hora de verão).
-2. O script `scripts/gerar_site.py` (só biblioteca padrão do Python) lê os feeds, limpa os resumos, remove duplicados, classifica por tema, traduz as notícias internacionais para português, busca as imagens e escreve `site/index.html`.
+1. O GitHub Actions corre o workflow `.github/workflows/atualizar.yml` duas vezes por dia: às 06:15 UTC (manhã em Lisboa) e às 21:45 UTC (depois do fecho de Wall Street).
+2. O script `scripts/gerar_site.py` (só biblioteca padrão do Python) lê os feeds, limpa os resumos, remove duplicados, classifica por tema, traduz as notícias internacionais para português, busca as imagens, lê o fecho de Wall Street e escreve `site/index.html`.
 3. O GitHub Pages publica a pasta `site/`.
 
-Para atualizar na hora: no GitHub, abrir **Actions → Atualizar notícias diárias → Run workflow**.
+Para atualizar na hora: no GitHub, abrir **Actions → Atualizar notícias duas vezes por dia → Run workflow**.
 
 Para testar localmente: `python scripts/gerar_site.py` e abrir `site/index.html`.
 
@@ -23,6 +23,13 @@ Para testar localmente: `python scripts/gerar_site.py` e abrir `site/index.html`
 - **Foco nos EUA:** notícias de fontes americanas (CNBC Markets, CNBC Business, CNBC Economy, MarketWatch, Investing.com) ou com palavras do mercado americano (Wall Street, S&P 500, Nasdaq, Fed, Treasuries, dólar, Nvidia, Apple, Tesla, tarifas, etc.) têm prioridade e podem ocupar até 5 lugares por fonte e tema. As restantes fontes (Jornal de Negócios, ECO, InfoMoney, BBC Business, CNBC Top sem tema americano) ficam limitadas a 1 cartão por fonte e 3 por tema.
 - **Fora de finanças:** o script remove política, entretenimento, desporto, casos sociais, crime e saúde sem ligação a finanças (palavras-chave em português e inglês, categorias e títulos de vídeo). Notícias de finanças que falem de política (por exemplo, tarifas ou impostos) ficam.
 - **Notícias repetidas:** notícias de fontes diferentes com o mesmo assunto são juntas num só cartão. O cartão mostra a fonte principal, a imagem e uma linha "Também em:" com ligações às outras fontes.
+
+## Na página
+
+- **Fecho de Wall Street:** um bloco no topo com o último fecho do S&P 500, Nasdaq e Dow Jones e a variação do dia (Yahoo Finance, sem chave). Se a leitura falhar, o bloco não aparece.
+- **Etiquetas de setor:** cada cartão mostra até duas etiquetas (Fed & Juros, Cripto, Tecnologia, Energia, Bancos, Automóvel, Saúde, Defesa, Consumo & Retalho, Imobiliário), com base nas palavras do título e do resumo já traduzidos.
+- **Filtro de região:** botões no topo para ver Tudo, EUA ou PT & Mundo. A escolha fica guardada no telemóvel.
+- **Notícias lidas:** ao tocar num cartão, ele fica marcado como lido (mais apagado e com a etiqueta "Lida") neste telemóvel, guardado no `localStorage`.
 
 ## Tradução e imagens
 
@@ -36,8 +43,10 @@ O gerador está dividido em módulos pequenos na pasta `scripts/`:
 - `gerar_site.py`: ponto de entrada; corre tudo e escreve `site/index.html`.
 - `config.py`: fontes (`FEEDS`), temas, palavras-chave e limites.
 - `filtros.py`: palavras de finanças e de ruído (política, entretenimento, desporto, casos sociais) e a regra que remove o ruído.
-- `util.py`: limpeza de texto, imagens, tradução e datas.
+- `setores.py`: etiquetas de setor dos cartões.
+- `util.py`: limpeza de texto, imagens, tradução, datas e cotações de Wall Street.
 - `noticias.py`: leitura dos feeds, classificação por tema, tradução, agrupamento e seleção.
-- `pagina.py`: HTML, CSS e JavaScript da página.
+- `pagina.py`: HTML da página única.
+- `estilos.py`: CSS, JavaScript e favicon da página.
 
 Para alterar fontes ou temas, editar `FEEDS` (e, se preciso, `PALAVRAS`) em `scripts/config.py`.
