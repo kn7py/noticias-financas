@@ -101,6 +101,9 @@ def url_imagem_leve(url: str) -> str:
         params = dict(urllib.parse.parse_qsl(partes.query))
         params.update({"w": "680", "h": "383"})
         return urllib.parse.urlunsplit((partes.scheme, partes.netloc, partes.path, urllib.parse.urlencode(params), ""))
+    if alvo.startswith("content-media.investing.com/"):
+        # O Investing.com bloqueia pedidos diretos; o prefixo ssl: resolve o bloqueio.
+        alvo = "ssl:" + alvo
     return "https://images.weserv.nl/?" + urllib.parse.urlencode({"url": alvo, "w": 680, "output": "webp", "q": 70})
 
 
