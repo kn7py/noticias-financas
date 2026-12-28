@@ -11,9 +11,10 @@ from email.utils import parsedate_to_datetime
 
 from config import (
     CANDIDATOS_POR_FONTE, CANDIDATOS_POR_TEMA, CATEGORIAS_EXCLUIDAS, FEEDS,
-    JANELA_FALLBACK_HORAS, JANELA_HORAS, MAX_POR_FONTE, MAX_POR_TEMA, TEMAS, USER_AGENT,
+    JANELA_FALLBACK_HORAS, JANELA_HORAS, MAX_POR_FONTE, MAX_POR_FONTE_SECUNDARIA, MAX_POR_TEMA,
+    MAX_SECUNDARIAS_POR_TEMA, TEMAS, USER_AGENT,
 )
-from filtros import PADROES, STOPWORDS, e_ruido
+from filtros import PADROES, STOPWORDS, e_dos_eua, e_ruido
 from util import (
     imagem_da_pagina, imagem_do_item, limpar_html, limpar_resumo, sem_acentos, traduzir, truncar,
 )
@@ -58,6 +59,13 @@ def data_publicacao(item: ET.Element) -> datetime | None:
         if valor:
             try:
                 dt = parsedate_to_datetime(valor.strip())
+                if dt.tzinfo is None:
+                    dt = dt.replace(tzinfo=timezone.utc)
+                return dt.astimezone(timezone.utc)
+            except Exception:
+                pass
+            try:  # alguns feeds usam "2026-12-28 22:42:55" (sem fuso horário)
+                dt = datetime.fromisoformat(valor.strip().replace("Z", "+00:00"))
                 if dt.tzinfo is None:
                     dt = dt.replace(tzinfo=timezone.utc)
                 return dt.astimezone(timezone.utc)
@@ -188,8 +196,12 @@ def selecionar(noticias: list[dict], agora: datetime) -> dict[str, list[dict]]:
         if not dentro:
             limite = agora - timedelta(hours=JANELA_FALLBACK_HORAS)
             dentro = [n for n in candidatos if n["data"] >= limite]
-        # Fontes em português primeiro; dentro de cada grupo, mais recentes primeiro.
-        dentro.sort(key=lambda n: (0 if n["idioma"] == "pt" else 1, -n["data"].timestamp()))
+        # Mercado dos EUA primeiro; depois português; depois mais recentes.
+        dentro.sort(key=lambda n: (
+            0 if e_dos_eua(n["fonte"], n["titulo"], n.get("resumo", "")) else 1,
+            0 if n["idioma"] == "pt" else 1,
+            -n["data"].timestamp(),
+        ))
         # Limita por fonte para o resumo ser variado.
         por_fonte: dict[str, list[dict]] = {}
         escolhidas: list[dict] = []
@@ -215,6 +227,9 @@ def traduzir_itens(itens: list[dict]) -> None:
                 n["resumo"] = truncar(traduzir(n["resumo"]))
         except Exception as e:
             print(f"[aviso] tradução falhou para {n['link']}: {e}", file=sys.stderr)
+        # Volta a testar o ruído depois da tradução (ex.: "Artigo de opinião", "O meu irmão...").
+        if e_ruido(n["titulo"], "", n.get("resumo", "")):
+            n["_ruido"] = True
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
         list(pool.map(trabalho, itens))
@@ -240,6 +255,7 @@ def _mesma_historia(a: dict, b: dict) -> bool:
 
 def agrupar(itens: list[dict]) -> list[list[dict]]:
     """Junta notícias de fontes diferentes que contam a mesma história."""
+    itens = [n for n in itens if not n.get("_ruido")]
     for n in itens:
         n["_tokens"] = _tokens(n["titulo"])
     ordenados = sorted(itens, key=lambda n: (0 if n["idioma"] == "pt" else 1, -n["data"].timestamp()))
@@ -257,29 +273,18 @@ def agrupar(itens: list[dict]) -> list[list[dict]]:
 
 
 def montar_selecao(grupos: list[list[dict]]) -> dict[str, list[dict]]:
-    """Escolhe um cartão por história, com o limite por fonte e por tema."""
+    """Escolhe um cartão por história, com prioridade ao mercado dos EUA e limite por fonte."""
     por_tema: dict[str, list[dict]] = {t: [] for t, _ in TEMAS}
     por_fonte: dict[str, dict[str, int]] = {t: {} for t, _ in TEMAS}
-    # Ordena os grupos: representante em português primeiro, depois mais recente.
-    grupos_ordenados = sorted(
-        grupos,
-        key=lambda g: (
-            0 if g[0]["idioma"] == "pt" else 1,
-            0 if any(m.get("imagem") for m in g) else 1,
-            -g[0]["data"].timestamp(),
-        ),
-    )
-    for grupo in grupos_ordenados:
-        # Representante: de preferência em português, com imagem, mais recente.
+    secundarias: dict[str, int] = {t: 0 for t, _ in TEMAS}
+    preparados: list[tuple[bool, dict]] = []
+    for grupo in grupos:
+        # Representante: em português, com imagem, mais recente.
         rep = sorted(
             grupo,
             key=lambda m: (0 if m["idioma"] == "pt" else 1, 0 if m.get("imagem") else 1, -m["data"].timestamp()),
         )[0]
-        tema = rep["tema"]
-        if len(por_tema[tema]) >= MAX_POR_TEMA:
-            continue
-        if por_fonte[tema].get(rep["fonte"], 0) >= MAX_POR_FONTE:
-            continue
+        dos_eua = any(e_dos_eua(m["fonte"], m["titulo"], m.get("resumo", "")) for m in grupo)
         if not rep.get("imagem"):
             rep["imagem"] = next((m["imagem"] for m in grupo if m.get("imagem")), "")
         outras: list[tuple[str, str]] = []
@@ -290,6 +295,25 @@ def montar_selecao(grupos: list[list[dict]]) -> dict[str, list[dict]]:
             vistas.add(m["fonte"])
             outras.append((m["fonte"], m["link"]))
         rep["outras"] = outras[:4]
+        preparados.append((dos_eua, rep))
+    # EUA primeiro; fontes locais só preenchem o resto, com limite.
+    preparados.sort(key=lambda c: (
+        0 if c[0] else 1,
+        0 if c[1]["idioma"] == "pt" else 1,
+        0 if c[1].get("imagem") else 1,
+        -c[1]["data"].timestamp(),
+    ))
+    for dos_eua, rep in preparados:
+        tema = rep["tema"]
+        if len(por_tema[tema]) >= MAX_POR_TEMA:
+            continue
+        limite = MAX_POR_FONTE if dos_eua else MAX_POR_FONTE_SECUNDARIA
+        if por_fonte[tema].get(rep["fonte"], 0) >= limite:
+            continue
+        if not dos_eua and secundarias[tema] >= MAX_SECUNDARIAS_POR_TEMA:
+            continue
+        if not dos_eua:
+            secundarias[tema] += 1
         por_fonte[tema][rep["fonte"]] = por_fonte[tema].get(rep["fonte"], 0) + 1
         por_tema[tema].append(rep)
     return por_tema
