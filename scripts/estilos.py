@@ -26,7 +26,7 @@ main{padding-top:6px}
 section.tema{margin-top:22px;scroll-margin-top:150px}
 section.tema h2{display:flex;align-items:baseline;gap:8px;margin:0 0 10px;font-size:1.02rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);font-weight:800}
 section.tema h2 small{font-size:.72rem;color:var(--muted);font-weight:600;letter-spacing:0}
-article.noticia{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 15px 14px 15px;padding:14px 15px 12px;margin:0 0 10px;box-shadow:var(--shadow)}
+article.noticia{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 15px 12px;margin:0 0 10px;box-shadow:var(--shadow)}
 article.noticia h3{margin:0 0 5px;font-size:1.08rem;line-height:1.32;letter-spacing:-.01em;font-weight:700}
 article.noticia h3 a{color:inherit;text-decoration:none}
 article.noticia h3 a:hover,article.noticia h3 a:focus{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
