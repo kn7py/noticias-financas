@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 from config import SAIDA, TEMAS
 from noticias import agrupar, montar_selecao, preparar_imagens, recolher, selecionar, traduzir_itens
 from pagina import gerar_html
+from pwa import escrever_pwa
 from util import cotacoes_wall_street
 
 def main() -> int:
@@ -33,6 +34,7 @@ def main() -> int:
     fecho = cotacoes_wall_street()
     SAIDA.parent.mkdir(parents=True, exist_ok=True)
     SAIDA.write_text(gerar_html(por_tema, agora, total, len(erros), fecho), encoding="utf-8")
+    escrever_pwa(SAIDA.parent, agora)
     print(f"Página gerada: {SAIDA} ({total} notícias; {len(erros)} fontes com falha; {len(fecho)} índices)", file=sys.stderr)
     for tema, _ in TEMAS:
         print(f"  {tema}: {len(por_tema[tema])}", file=sys.stderr)
