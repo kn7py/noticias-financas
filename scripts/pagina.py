@@ -1,11 +1,29 @@
 """Gera o HTML final da página única."""
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta
 
-from config import FEEDS, LISBOA, MESES_LONGOS, TEMAS
-from estilos import CSS, FAVICON, JS
-from util import data_longa, esc, hora_curta, iso_local, url_imagem_leve
+from appjs import JS
+from config import FEEDS, LISBOA, MESES, MESES_LONGOS, TEMAS
+from estilos import CSS, FAVICON
+from setores import SETORES
+from util import data_longa, esc, iso_local, url_imagem_leve
+
+
+def _quando(dt: datetime, agora: datetime) -> str:
+    local = dt.astimezone(LISBOA)
+    dif = max(0.0, (agora - dt).total_seconds())
+    if dif < 60:
+        return "agora"
+    if dif < 3600:
+        return f"há {int(dif // 60)} min"
+    if dif < 86400:
+        return f"há {int(dif // 3600)} h"
+    hoje = agora.astimezone(LISBOA).date()
+    dia = local.date()
+    if dia == hoje - timedelta(days=1):
+        return f"Ontem, {local:%H:%M}"
+    return f"{local.day} {MESES[local.month - 1]}, {local:%H:%M}"
 
 
 def _num_pt(valor: float, casas: int = 2) -> str:
@@ -37,62 +55,140 @@ def _bloco_fecho(fecho: list[dict] | None) -> str:
     )
 
 
+def _cartao(n: dict, agora: datetime) -> str:
+    resumo = f'<p class="resumo">{esc(n["resumo"])}</p>' if n["resumo"] else ""
+    setores = n.get("setores") or []
+    etiquetas = "".join(f'<span class="setor">{esc(s)}</span>' for s in setores)
+    regiao = "eua" if n.get("eua") else "mundo"
+    foto = ""
+    if n.get("imagem"):
+        foto = (
+            '<figure class="foto">'
+            f'<img src="{esc(url_imagem_leve(n["imagem"]))}" data-orig="{esc(n["imagem"])}" '
+            f'alt="{esc(n["titulo"])}" width="680" height="383" loading="lazy" decoding="async" '
+            'referrerpolicy="no-referrer" '
+            "onerror=\"if(!this.dataset.f){this.dataset.f='1';this.src=this.dataset.orig}else{var f=this.closest('figure');if(f)f.remove()}\">"
+            '</figure>'
+        )
+    outras = ""
+    if n.get("outras"):
+        outras = (
+            '<p class="outras">Também em: '
+            + ", ".join(
+                f'<a href="{esc(link)}" target="_blank" rel="noopener noreferrer">{esc(fonte)}</a>'
+                for fonte, link in n["outras"]
+            )
+            + '</p>'
+        )
+    return (
+        f'<article class="noticia" data-regiao="{regiao}" data-setores="{esc("|".join(setores))}">'
+        f'<h3><a href="{esc(n["link"])}" target="_blank" rel="noopener noreferrer">{esc(n["titulo"])}</a></h3>'
+        f'{foto}'
+        f'{resumo}'
+        '<p class="meta">'
+        f'<span class="fonte">{esc(n["fonte"])}</span>'
+        '<span class="sep">·</span>'
+        f'<time datetime="{iso_local(n["data"])}">{esc(_quando(n["data"], agora))}</time>'
+        f'{etiquetas}'
+        '<span class="lida-tag">Lida</span>'
+        '<button class="guardar" type="button" aria-pressed="false" aria-label="Guardar para ler depois">☆ Guardar</button>'
+        '</p>'
+        f'{outras}'
+        '</article>'
+    )
+
+
+def _escolher_destaques(por_tema: dict[str, list[dict]], quantos: int = 3):
+    itens = [(t, x) for t, _ in TEMAS for x in por_tema.get(t, []) if x.get("eua")]
+    if not itens:
+        itens = [(t, x) for t, _ in TEMAS for x in por_tema.get(t, [])]
+    itens.sort(key=lambda tx: (0 if tx[1].get("imagem") else 1, -tx[1]["data"].timestamp()))
+    escolhidos: list[tuple[str, dict]] = []
+    usados: set[int] = set()
+    temas: set[str] = set()
+    for t, x in itens:
+        if len(escolhidos) >= quantos:
+            break
+        if t in temas:
+            continue
+        escolhidos.append((t, x))
+        temas.add(t)
+        usados.add(id(x))
+    for t, x in itens:
+        if len(escolhidos) >= quantos:
+            break
+        if id(x) not in usados:
+            escolhidos.append((t, x))
+            usados.add(id(x))
+    return escolhidos
+
+
+def _bloco_resumo(destaques: list[tuple[str, dict]], por_tema: dict[str, list[dict]]) -> str:
+    linhas = []
+    for t, rotulo in TEMAS:
+        n = next((x for tt, x in destaques if tt == t), None)
+        if n is None:
+            lista = por_tema.get(t) or []
+            n = lista[0] if lista else None
+        if n is None:
+            continue
+        titulo = n["titulo"]
+        if len(titulo) > 110:
+            titulo = titulo[:110].rsplit(" ", 1)[0].rstrip(" ,.;:") + "…"
+        linhas.append(
+            f'<li><strong>{esc(rotulo)}</strong> '
+            f'<a href="{esc(n["link"])}" target="_blank" rel="noopener noreferrer">{esc(titulo)}</a></li>'
+        )
+    if not linhas:
+        return ""
+    return (
+        '<section class="resumo-dia" aria-label="Resumo do dia">'
+        '<h2>Resumo do dia</h2><ul>' + "".join(linhas) + '</ul></section>'
+    )
+
+
 def gerar_html(por_tema: dict[str, list[dict]], agora: datetime, total: int, falhas: int, fecho: list[dict] | None = None) -> str:
+    listas = {t: list(por_tema.get(t) or []) for t, _ in TEMAS}
+    destaques = _escolher_destaques(listas)
+    for t, x in destaques:
+        listas[t] = [y for y in listas[t] if y is not x]
+    resumo_dia = _bloco_resumo(destaques, listas)
+
     nav = "".join(
-        f'<a href="#{t}">{rotulo}</a>' for t, rotulo in TEMAS if por_tema.get(t)
+        f'<a href="#{t}">{rotulo}</a>' for t, rotulo in TEMAS if listas.get(t)
     )
     secoes = []
+    if destaques:
+        secoes.append(
+            '<section class="tema destaques" id="destaques">'
+            f'<h2>Destaques <small>{len(destaques)}</small></h2>'
+            + "".join(_cartao(x, agora) for _, x in destaques)
+            + "</section>"
+        )
     for tema, rotulo in TEMAS:
-        lista = por_tema.get(tema) or []
+        lista = listas.get(tema) or []
         if not lista:
             continue
-        cartoes = []
-        for n in lista:
-            resumo = f'<p class="resumo">{esc(n["resumo"])}</p>' if n["resumo"] else ""
-            etiquetas = "".join(f'<span class="setor">{esc(s)}</span>' for s in (n.get("setores") or []))
-            regiao = "eua" if n.get("eua") else "mundo"
-            foto = ""
-            if n.get("imagem"):
-                foto = (
-                    '<figure class="foto">'
-                    f'<img src="{esc(url_imagem_leve(n["imagem"]))}" data-orig="{esc(n["imagem"])}" '
-                    f'alt="{esc(n["titulo"])}" width="680" height="383" loading="lazy" decoding="async" '
-                    'referrerpolicy="no-referrer" '
-                    "onerror=\"if(!this.dataset.f){this.dataset.f='1';this.src=this.dataset.orig}else{var f=this.closest('figure');if(f)f.remove()}\">"
-                    '</figure>'
-                )
-            cartoes.append(
-                f'<article class="noticia" data-regiao="{regiao}">'
-                f'<h3><a href="{esc(n["link"])}" target="_blank" rel="noopener noreferrer">{esc(n["titulo"])}</a></h3>'
-                f'{foto}'
-                f'{resumo}'
-                '<p class="meta">'
-                f'<span class="fonte">{esc(n["fonte"])}</span>'
-                '<span class="sep">·</span>'
-                f'<time datetime="{iso_local(n["data"])}">{esc(hora_curta(n["data"], agora))}</time>'
-                f'{etiquetas}'
-                '<span class="lida-tag">Lida</span>'
-                '</p>'
-                + (
-                    '<p class="outras">Também em: '
-                    + ", ".join(
-                        f'<a href="{esc(link)}" target="_blank" rel="noopener noreferrer">{esc(fonte)}</a>'
-                        for fonte, link in n.get("outras", [])
-                    )
-                    + '</p>'
-                    if n.get("outras") else ""
-                )
-                + '</article>'
-            )
         secoes.append(
             f'<section class="tema" id="{tema}">'
             f'<h2>{rotulo} <small>{len(lista)}</small></h2>'
-            + "".join(cartoes)
+            + "".join(_cartao(n, agora) for n in lista)
             + "</section>"
         )
 
     if not secoes:
         secoes.append('<p class="vazio">Não foi possível carregar notícias nesta atualização. A página será atualizada novamente amanhã.</p>')
+
+    presentes: set[str] = set()
+    for lista in listas.values():
+        for n in lista:
+            presentes.update(n.get("setores") or [])
+    for _, x in destaques:
+        presentes.update(x.get("setores") or [])
+    botoes_setor = ['<button type="button" data-setor="" aria-pressed="true">Todos</button>']
+    for s in SETORES:
+        if s in presentes:
+            botoes_setor.append(f'<button type="button" data-setor="{esc(s)}" aria-pressed="false">{esc(s)}</button>')
 
     atualizado = esc(data_longa(agora))
     ano = agora.astimezone(LISBOA).year
@@ -108,7 +204,13 @@ def gerar_html(por_tema: dict[str, list[dict]], agora: datetime, total: int, fal
 <meta name="theme-color" content="#0b6b4f" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1214" media="(prefers-color-scheme: dark)">
 <meta name="description" content="Notícias de mercados, empresas, economia e mundo, atualizadas todos os dias.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Finanças do Dia">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Finanças do Dia — notícias de António</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="{FAVICON}">
 <script>try{{var t=localStorage.getItem('tema');if(t==='claro'||t==='escuro'){{document.documentElement.setAttribute('data-tema',t);}}}}catch(e){{}}</script>
 <style>{CSS}</style>
@@ -124,22 +226,31 @@ def gerar_html(por_tema: dict[str, list[dict]], agora: datetime, total: int, fal
   </div>
 </header>
 <nav class="temas" aria-label="Temas">{nav}</nav>
-<div class="filtros" role="group" aria-label="Filtrar por regi\u00e3o">
+<div class="filtros filtros-regiao" role="group" aria-label="Filtrar por região">
   <button type="button" data-filtro="tudo" aria-pressed="true">Tudo</button>
   <button type="button" data-filtro="eua" aria-pressed="false">EUA</button>
   <button type="button" data-filtro="mundo" aria-pressed="false">PT &amp; Mundo</button>
+  <button type="button" data-filtro="guardados" aria-pressed="false">★ Guardados</button>
+</div>
+<div class="filtros filtros-setor" role="group" aria-label="Filtrar por setor">{''.join(botoes_setor)}</div>
+<div class="barra">
+  <button type="button" class="ocultar-lidas" aria-pressed="false">Ocultar lidas</button>
+  <button type="button" class="marcar-todas">Marcar todas como lidas</button>
+  <span class="por-ler" aria-live="polite"></span>
 </div>
 <main class="wrap" id="topo">
 {_bloco_fecho(fecho)}
+{resumo_dia}
 {''.join(secoes)}
 <footer class="rodape">
-  <p>{total} notícias de {len(FEEDS)} fontes públicas, com foco no mercado dos EUA (Wall Street, Fed, empresas e tecnologia): CNBC, MarketWatch, Investing.com e BBC Business, mais Jornal de Negócios, ECO e InfoMoney. Os títulos e resumos das fontes internacionais são traduzidos automaticamente para português e podem ter pequenos erros; toque num título para ler a notícia completa na fonte original. Os cartões que abrir ficam marcados como lidos neste telemóvel; a página é atualizada duas vezes por dia, de manhã e depois do fecho de Wall Street.</p>
+  <p>{total} notícias de {len(FEEDS)} fontes públicas, com foco no mercado dos EUA (Wall Street, Fed, empresas e tecnologia): CNBC, MarketWatch, Investing.com e BBC Business, mais Jornal de Negócios, ECO e InfoMoney. Os títulos e resumos das fontes internacionais são traduzidos automaticamente para português e podem ter pequenos erros; toque num título para ler a notícia completa na fonte original. Os cartões que abrir ficam marcados como lidos neste telemóvel e pode tocar em ☆ Guardar para os ver depois em ★ Guardados; a página é atualizada duas vezes por dia, de manhã e depois do fecho de Wall Street. Pode também adicioná-la ao ecrã principal do telemóvel para a abrir como app.</p>
   {nota}
   <p>Esta página é gerada automaticamente duas vezes por dia e não tem publicidade nem rastreio.</p>
   <p>© {ano} · Página pessoal de António</p>
 </footer>
 </main>
 <script>{JS}</script>
+<script>if('serviceWorker' in navigator){{window.addEventListener('load',function(){{navigator.serviceWorker.register('sw.js').catch(function(){{}})}})}}</script>
 </body>
 </html>
 """
