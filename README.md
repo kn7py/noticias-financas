@@ -27,9 +27,15 @@ Para testar localmente: `python scripts/gerar_site.py` e abrir `site/index.html`
 ## Na página
 
 - **Fecho de Wall Street:** um bloco no topo com o último fecho do S&P 500, Nasdaq e Dow Jones e a variação do dia (Yahoo Finance, sem chave). Se a leitura falhar, o bloco não aparece.
+- **Resumo do dia:** até quatro linhas com a notícia principal de cada tema, logo abaixo do fecho.
+- **Destaques:** os três cartões principais (com preferência a notícias dos EUA e com imagem, um por tema), no topo da lista.
 - **Etiquetas de setor:** cada cartão mostra até duas etiquetas (Fed & Juros, Cripto, Tecnologia, Energia, Bancos, Automóvel, Saúde, Defesa, Consumo & Retalho, Imobiliário), com base nas palavras do título e do resumo já traduzidos.
-- **Filtro de região:** botões no topo para ver Tudo, EUA ou PT & Mundo. A escolha fica guardada no telemóvel.
-- **Notícias lidas:** ao tocar num cartão, ele fica marcado como lido (mais apagado e com a etiqueta "Lida") neste telemóvel, guardado no `localStorage`.
+- **Filtro de região:** botões no topo para ver Tudo, EUA, PT & Mundo ou ★ Guardados. A escolha fica guardada no telemóvel.
+- **Filtro de setor:** uma segunda fila de botões mostra só os setores que existem na página; combina com o filtro de região.
+- **Notícias lidas:** ao tocar num cartão, ele fica marcado como lido (mais apagado e com a etiqueta "Lida") neste telemóvel, guardado no `localStorage`. A barra tem "Ocultar lidas", "Marcar todas como lidas" e o número de notícias por ler.
+- **Guardar para ler depois:** o botão ☆ Guardar em cada cartão guarda a notícia em ★ Guardados (no `localStorage`).
+- **Horas relativas:** a hora de cada notícia aparece como "há 20 min" ou "há 3 h"; a página atualiza esse texto sozinha enquanto está aberta.
+- **App no telemóvel:** o site pode ser adicionado ao ecrã principal (manifest, ícones e service worker). Depois de aberto uma vez, abre mesmo com rede fraca; a página continua a ir buscar a versão nova quando há rede.
 
 ## Tradução e imagens
 
@@ -47,6 +53,8 @@ O gerador está dividido em módulos pequenos na pasta `scripts/`:
 - `util.py`: limpeza de texto, imagens, tradução, datas e cotações de Wall Street.
 - `noticias.py`: leitura dos feeds, classificação por tema, tradução, agrupamento e seleção.
 - `pagina.py`: HTML da página única.
-- `estilos.py`: CSS, JavaScript e favicon da página.
+- `estilos.py`: CSS e favicon da página.
+- `appjs.py`: JavaScript da página (tema, filtros, lidas, guardados, horas relativas).
+- `pwa.py`: manifest, service worker e ícones para abrir o site como app no telemóvel.
 
 Para alterar fontes ou temas, editar `FEEDS` (e, se preciso, `PALAVRAS`) em `scripts/config.py`.
