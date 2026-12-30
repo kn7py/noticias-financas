@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import re
 
-from portfolio import TICKERS_PORTFOLIO, tickers_do_texto, url_cotacao
+from portfolio import PADROES_TICKER, TICKERS_PORTFOLIO, tickers_do_texto, url_cotacao
 from util import esc, sem_acentos
 
 RADAR = [
@@ -11,7 +11,7 @@ RADAR = [
                                 r"all[- ]time high", r"novo maximo", r"novos maximos"]),
     ("Subida forte", "sobe", [r"\bdispara(m|do|da)?\b", r"\bsobe(m)?\b", r"\bsobem\b", r"\bsalta(m)?\b",
                               r"\bvaloriza(m)?\b", r"\brally", r"\bsurge(s|d)?\b", r"\bsoar(s|ed)?\b",
-                              r"\bjump(s|ed)?\b"]),
+                              r"\bjump(s|ed)?\b", r"\bsurge\b"]),
     ("Queda forte", "desce", [r"\bafunda(m)?\b", r"\bcai(u|em)?\b", r"\bcaem\b", r"\bdesaba(m)?\b",
                               r"\btomba(m)?\b", r"\btombam\b", r"\bdespenca(m)?\b", r"\bplunge(s|d)?\b",
                               r"\btumble(s|d)?\b", r"\bslump(s|ed)?\b", r"\bcrash", r"\bselloff\b",
@@ -97,3 +97,19 @@ def empresas_atributo(item: dict) -> str:
 
 def e_portfolio(item: dict) -> bool:
     return any(t in TICKERS_PORTFOLIO for t in tickers_do_texto(item.get("titulo", ""), item.get("resumo", "")))
+
+
+PADRAO_MA = re.compile(
+    r"\b(fusao|fusoes|aquisicao|aquisicoes|takeover|merger|mergers|acquisition|acquisitions|"
+    r"acquires?|acquired|buyout|oferta publica|opa|compra|comprou|compram|adquire|adquiriu)\b"
+)
+
+
+def e_ma(item: dict) -> bool:
+    """Verdadeiro para notícias de fusões, aquisições ou compras de empresas."""
+    alvo = sem_acentos(f"{item.get('titulo', '')} {item.get('resumo', '')[:200]}")
+    return bool(PADRAO_MA.search(alvo))
+
+
+def ma_atributo(item: dict) -> str:
+    return ' data-ma="1"' if e_ma(item) else ""
