@@ -61,7 +61,7 @@ TEMAS = [
 PALAVRAS = {
     "mercados": [
         "bolsa", "bolsas", "mercados", "mercado", "acoes", "psi", "indice", "indices", "stoxx",
-        "dax", "cac", "ftse", "wall street", "nasdaq", "dow jones", "s&p", "obrigacoes", "dividendos",
+        "dax", "cac", "ftse", "wall street", "nasdaq", "s&p", "obrigacoes", "dividendos",
         "cambio", "dolar", "euro", "libra", "iene", "cripto", "bitcoin", "ethereum", "ouro",
         "petroleo", "brent", "commodities", "juros", "yields", "stocks", "stock market", "markets",
         "market", "shares", "currencies", "currency", "oil", "gold", "bitcoin", "crypto",
