@@ -4,8 +4,12 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 
 from appjs import JS
+from calendario import bloco_eventos
 from config import FEEDS, LISBOA, MESES, MESES_LONGOS, TEMAS
 from estilos import CSS, FAVICON
+from extras import empresas_filtros_html, portfolio_html, regiao_extras_html
+from impacto import badges_html, e_portfolio, empresas_atributo, empresas_html, porque_html
+from semana import bloco_fim_de_semana, temas_html
 from setores import SETORES
 from util import data_longa, esc, iso_local, url_imagem_leve
 
@@ -55,8 +59,9 @@ def _bloco_fecho(fecho: list[dict] | None) -> str:
     )
 
 
-def _cartao(n: dict, agora: datetime) -> str:
+def _cartao(n: dict, agora: datetime, destaque: bool = False) -> str:
     resumo = f'<p class="resumo">{esc(n["resumo"])}</p>' if n["resumo"] else ""
+    porque = porque_html(n) if destaque else ""
     setores = n.get("setores") or []
     etiquetas = "".join(f'<span class="setor">{esc(s)}</span>' for s in setores)
     regiao = "eua" if n.get("eua") else "mundo"
@@ -80,9 +85,12 @@ def _cartao(n: dict, agora: datetime) -> str:
             )
             + '</p>'
         )
+    port = ' data-portfolio="1"' if e_portfolio(n) else ""
     return (
-        f'<article class="noticia" data-regiao="{regiao}" data-setores="{esc("|".join(setores))}">'
+        f'<article class="noticia" data-regiao="{regiao}" data-setores="{esc("|".join(setores))}"'
+        f' data-empresas="{esc(empresas_atributo(n))}"{port}>'
         f'<h3><a href="{esc(n["link"])}" target="_blank" rel="noopener noreferrer">{esc(n["titulo"])}</a></h3>'
+        f'{porque}'
         f'{foto}'
         f'{resumo}'
         '<p class="meta">'
@@ -90,6 +98,7 @@ def _cartao(n: dict, agora: datetime) -> str:
         '<span class="sep">·</span>'
         f'<time datetime="{iso_local(n["data"])}">{esc(_quando(n["data"], agora))}</time>'
         f'{etiquetas}'
+        f'{badges_html(n)}{empresas_html(n)}'
         '<span class="lida-tag">Lida</span>'
         '<button class="guardar" type="button" aria-pressed="false" aria-label="Guardar para ler depois">☆ Guardar</button>'
         '</p>'
@@ -151,12 +160,22 @@ def _bloco_resumo(destaques: list[tuple[str, dict]], por_tema: dict[str, list[di
     )
 
 
-def gerar_html(por_tema: dict[str, list[dict]], agora: datetime, total: int, falhas: int, fecho: list[dict] | None = None) -> str:
+def gerar_html(por_tema: dict[str, list[dict]], agora: datetime, total: int, falhas: int, fecho: list[dict] | None = None, extras: dict | None = None) -> str:
+    extras = extras or {}
     listas = {t: list(por_tema.get(t) or []) for t, _ in TEMAS}
     destaques = _escolher_destaques(listas)
     for t, x in destaques:
         listas[t] = [y for y in listas[t] if y is not x]
     resumo_dia = _bloco_resumo(destaques, listas)
+    port = portfolio_html(extras.get("portfolio") or [])
+    eventos = extras.get("eventos") or []
+    temas = extras.get("temas") or []
+    topo_extra = (
+        bloco_eventos(eventos, agora)
+        + bloco_fim_de_semana(agora, temas, extras.get("fecho_semanal") or [], eventos)
+        + temas_html(temas)
+    )
+    filtro_empresas = empresas_filtros_html(listas, destaques)
 
     nav = "".join(
         f'<a href="#{t}">{rotulo}</a>' for t, rotulo in TEMAS if listas.get(t)
@@ -166,7 +185,7 @@ def gerar_html(por_tema: dict[str, list[dict]], agora: datetime, total: int, fal
         secoes.append(
             '<section class="tema destaques" id="destaques">'
             f'<h2>Destaques <small>{len(destaques)}</small></h2>'
-            + "".join(_cartao(x, agora) for _, x in destaques)
+            + "".join(_cartao(x, agora, destaque=True) for _, x in destaques)
             + "</section>"
         )
     for tema, rotulo in TEMAS:
@@ -235,15 +254,20 @@ def gerar_html(por_tema: dict[str, list[dict]], agora: datetime, total: int, fal
   <button type="button" data-filtro="eua" aria-pressed="false">EUA</button>
   <button type="button" data-filtro="mundo" aria-pressed="false">PT &amp; Mundo</button>
   <button type="button" data-filtro="guardados" aria-pressed="false">★ Guardados</button>
+  {regiao_extras_html()}
 </div>
 <div class="filtros filtros-setor" role="group" aria-label="Filtrar por setor">{''.join(botoes_setor)}</div>
+{filtro_empresas}
 <div class="barra">
   <button type="button" class="ocultar-lidas" aria-pressed="false">Ocultar lidas</button>
   <button type="button" class="marcar-todas">Marcar todas como lidas</button>
+  <button type="button" class="essencial-btn" aria-pressed="false">Só o essencial</button>
   <span class="por-ler" aria-live="polite"></span>
 </div>
 <main class="wrap" id="topo">
 {_bloco_fecho(fecho)}
+{port}
+{topo_extra}
 {resumo_dia}
 {''.join(secoes)}
 <footer class="rodape">
