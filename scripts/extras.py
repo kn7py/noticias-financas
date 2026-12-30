@@ -50,6 +50,7 @@ def regiao_extras_html() -> str:
             f'EUA · {esc(rotulo)}</button>'
         )
     partes.append('<button type="button" data-filtro="portefolio" aria-pressed="false">★ Portefólio</button>')
+    partes.append('<button type="button" data-filtro="ma" aria-pressed="false">Fusões &amp; aquisições</button>')
     return "".join(partes)
 
 
