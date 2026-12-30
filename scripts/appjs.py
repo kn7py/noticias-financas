@@ -10,12 +10,14 @@ function ler(k,d){try{var v=localStorage.getItem(k);return v===null?d:v}catch(e)
 function lista(k){try{var v=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}}
 function guardarLista(k,a){try{localStorage.setItem(k,JSON.stringify(a.slice(-400)))}catch(e){}}
 function href(a){var l=a.querySelector('h3 a');return l?l.getAttribute('href'):''}
-var f='tudo',s='',emp='',ocultar=false,ess=false;
+var f='tudo',s='',emp='',ocultar=false,ess=false,gl={};
+function abrirSheet(tit,txt){var sh=document.getElementById('termo-sheet');if(!sh)return;var a=document.getElementById('termo-titulo'),b=document.getElementById('termo-texto');if(a)a.textContent=tit;if(b)b.textContent=txt;sh.hidden=false;}
 function aplicar(){
- var arts=document.querySelectorAll('article.noticia'),porLer=0,nGuarda=0,temSetor={},temEmp={};
+ var arts=document.querySelectorAll('article.noticia'),porLer=0,nGuarda=0,nMa=0,temSetor={},temEmp={};
  for(var i=0;i<arts.length;i++){
   var a=arts[i],lida=a.classList.contains('lida'),guarda=a.classList.contains('guardada');
-  var okR=f==='tudo'||(f==='guardados'?guarda:(f==='portefolio'?a.getAttribute('data-portfolio')==='1':a.getAttribute('data-regiao')===f));
+  if(a.getAttribute('data-ma')==='1')nMa++;
+  var okR=f==='tudo'||(f==='guardados'?guarda:(f==='portefolio'?a.getAttribute('data-portfolio')==='1':(f==='ma'?a.getAttribute('data-ma')==='1':a.getAttribute('data-regiao')===f)));
   var secs=(a.getAttribute('data-setores')||'').split('|'),okS=!s||secs.indexOf(s)>=0;
   var emps=(a.getAttribute('data-empresas')||'').split('|'),okE=!emp||emps.indexOf(emp)>=0;
   if(guarda)nGuarda++;
@@ -26,14 +28,16 @@ function aplicar(){
  }
  if(s&&!temSetor[s]){s='';aplicar();return}
  if(emp&&!temEmp[emp]){emp='';aplicar();return}
+ if(f==='ma'&&!nMa){f='tudo';aplicar();return}
  var sec=document.querySelectorAll('section.tema');
  for(var j=0;j<sec.length;j++){var sc=sec[j],vis=sc.querySelectorAll('article.noticia:not([hidden])').length;sc.hidden=vis===0;var sm=sc.querySelector('h2 small');if(sm)sm.textContent=vis}
  var links=document.querySelectorAll('nav.temas a');
  for(var k=0;k<links.length;k++){var alvo=document.querySelector(links[k].getAttribute('href'));if(alvo)links[k].hidden=alvo.hidden}
  var bs=document.querySelectorAll('.filtros-regiao button');
- for(var m=0;m<bs.length;m++){var bf=bs[m],pres=bf.getAttribute('data-preset-setor');
-  if(bf.getAttribute('data-filtro')==='guardados')bf.textContent='\u2605 Guardados'+(nGuarda?' ('+nGuarda+')':'');
-  var pr=bf.getAttribute('data-filtro')===f;if(pres)pr=pr&&s===pres;bf.setAttribute('aria-pressed',pr?'true':'false')}
+ for(var m=0;m<bs.length;m++){var bf=bs[m],pres=bf.getAttribute('data-preset-setor'),filt=bf.getAttribute('data-filtro');
+  if(filt==='guardados')bf.textContent='\u2605 Guardados'+(nGuarda?' ('+nGuarda+')':'');
+  if(filt==='ma'){bf.hidden=!nMa;if(nMa)bf.textContent='Fus\u00f5es & aquisi\u00e7\u00f5es ('+nMa+')'}
+  var pr=filt===f;if(pres)pr=pr&&s===pres;bf.setAttribute('aria-pressed',pr?'true':'false')}
  var ss=document.querySelectorAll('.filtros-setor button');
  for(var n=0;n<ss.length;n++){var bt=ss[n],st=bt.getAttribute('data-setor');if(st)bt.hidden=!temSetor[st];bt.setAttribute('aria-pressed',st===s?'true':'false')}
  var es=document.querySelectorAll('.filtros-empresa button');
@@ -61,9 +65,16 @@ function iniciar(){
  for(var q=0;q<ebs.length;q++){if(ebs[q].getAttribute('data-empresa')===emp)exE=true}
  if(!exE)emp='';
  ocultar=ler('ocultarLidas','0')==='1';ess=ler('essencial','0')==='1';
+ try{var gd=document.getElementById('glossario-dados');if(gd)gl=JSON.parse(gd.textContent)||{}}catch(e){gl={}}
  aplicar();tempo();setInterval(tempo,60000);
  document.addEventListener('click',function(e){
   var t=e.target;if(!t||!t.closest)return;
+  var tm=t.closest('button.termo');
+  if(tm){var tt=tm.getAttribute('data-termo')||'';abrirSheet(tt,gl[tt]||gl[tt.toLowerCase()]||'');return}
+  var dv=t.closest('.dv-mes');
+  if(dv){abrirSheet('Dividendos em '+(dv.getAttribute('data-mes')||''),dv.getAttribute('data-nomes')||'');return}
+  var tf=t.closest('.termo-fechar');
+  if(tf||t.id==='termo-sheet'){var sh=document.getElementById('termo-sheet');if(sh)sh.hidden=true;return}
   var tk=t.closest('button.ticker');
   if(tk&&tk.closest('article.noticia')){e.preventDefault();var te=tk.getAttribute('data-empresa')||'';emp=(emp===te?'':te);try{localStorage.setItem('empresa',emp)}catch(err){}aplicar();return}
   var g=t.closest('button.guardar');
