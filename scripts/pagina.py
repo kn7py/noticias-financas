@@ -102,7 +102,11 @@ def _escolher_destaques(por_tema: dict[str, list[dict]], quantos: int = 3):
     itens = [(t, x) for t, _ in TEMAS for x in por_tema.get(t, []) if x.get("eua")]
     if not itens:
         itens = [(t, x) for t, _ in TEMAS for x in por_tema.get(t, [])]
-    itens.sort(key=lambda tx: (0 if tx[1].get("imagem") else 1, -tx[1]["data"].timestamp()))
+    itens.sort(key=lambda tx: (
+        0 if tx[1]["fonte"] == "AS Club" else 1,
+        0 if tx[1].get("imagem") else 1,
+        -tx[1]["data"].timestamp(),
+    ))
     escolhidos: list[tuple[str, dict]] = []
     usados: set[int] = set()
     temas: set[str] = set()
@@ -243,7 +247,7 @@ def gerar_html(por_tema: dict[str, list[dict]], agora: datetime, total: int, fal
 {resumo_dia}
 {''.join(secoes)}
 <footer class="rodape">
-  <p>{total} notícias de {len(FEEDS)} fontes públicas, com foco no mercado dos EUA (Wall Street, Fed, empresas e tecnologia): CNBC, MarketWatch, Investing.com e BBC Business, mais Jornal de Negócios, ECO e InfoMoney. Os títulos e resumos das fontes internacionais são traduzidos automaticamente para português e podem ter pequenos erros; toque num título para ler a notícia completa na fonte original. Os cartões que abrir ficam marcados como lidos neste telemóvel e pode tocar em ☆ Guardar para os ver depois em ★ Guardados; a página é atualizada duas vezes por dia, de manhã e depois do fecho de Wall Street. Pode também adicioná-la ao ecrã principal do telemóvel para a abrir como app.</p>
+  <p>{total} notícias de {len(FEEDS)} fontes públicas, com foco sempre no mercado financeiro e no mercado dos EUA (Wall Street, Fed, empresas e tecnologia): AS Club, CNBC, MarketWatch, Investing.com e BBC Business, mais Jornal de Negócios, ECO e InfoMoney. Os títulos e resumos das fontes internacionais são traduzidos automaticamente para português e podem ter pequenos erros; toque num título para ler a notícia completa na fonte original. Os cartões que abrir ficam marcados como lidos neste telemóvel e pode tocar em ☆ Guardar para os ver depois em ★ Guardados; a página é atualizada duas vezes por dia, de manhã e depois do fecho de Wall Street. Pode também adicioná-la ao ecrã principal do telemóvel para a abrir como app.</p>
   {nota}
   <p>Esta página é gerada automaticamente duas vezes por dia e não tem publicidade nem rastreio.</p>
   <p>© {ano} · Página pessoal de António</p>
