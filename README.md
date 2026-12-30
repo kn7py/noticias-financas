@@ -4,15 +4,17 @@ Site pessoal de notícias financeiras de António. Atualiza-se sozinho duas veze
 
 - **Site:** https://kn7py.github.io/noticias-financas/
 - **Foco:** o mercado financeiro, com prioridade ao mercado dos EUA (Wall Street, Fed, empresas e tecnologia) e às notícias do AS Club (ações, resultados, chips, IA, energia). As notícias dos EUA e do AS Club aparecem primeiro; as outras fontes portuguesas e a BBC preenchem no máximo 3 cartões por tema.
+- **Portefólio:** Nvidia (NVDA), Amazon (AMZN), McDonald's (MCD), Realty Income (O), VICI Properties (VICI), Lowe's (LOW) e PepsiCo (PEP).
 - **Fontes:** AS Club (página pública `/noticias`, lida diretamente porque não tem RSS ativo), feeds RSS públicos da CNBC (Markets, Business, Economy e Top), MarketWatch (Top Stories e Bulletins), Investing.com, BBC Business, Jornal de Negócios, ECO e InfoMoney.
 - **Temas:** Mercados, Empresas, Economia e Mundo.
-- **Custo:** zero. Usa GitHub Actions (geração) e GitHub Pages (hospedagem).
+- **Custo:** zero. Usa GitHub Actions (geração), GitHub Pages (hospedagem), Yahoo Finance (cotações), Alpha Vantage (resultados), ForexFactory (agenda macro) e Resend (email).
 
 ## Como funciona
 
 1. O GitHub Actions corre o workflow `.github/workflows/atualizar.yml` duas vezes por dia: às 06:15 UTC (manhã em Lisboa) e às 21:45 UTC (depois do fecho de Wall Street).
-2. O script `scripts/gerar_site.py` (só biblioteca padrão do Python) lê os feeds, limpa os resumos, remove duplicados, classifica por tema, traduz as notícias internacionais para português, busca as imagens, lê o fecho de Wall Street e escreve `site/index.html`.
+2. O script `scripts/gerar_site.py` (só biblioteca padrão do Python) lê os feeds, limpa os resumos, remove duplicados, classifica por tema, traduz as notícias internacionais para português, busca as imagens, lê as cotações e a agenda, e escreve `site/index.html`.
 3. O GitHub Pages publica a pasta `site/`.
+4. Ao domingo (17:00 UTC), o workflow `.github/workflows/semanal.yml` verifica ligações e imagens do site publicado e envia o boletim semanal por email.
 
 Para atualizar na hora: no GitHub, abrir **Actions → Atualizar notícias duas vezes por dia → Run workflow**.
 
@@ -27,16 +29,32 @@ Para testar localmente: `python scripts/gerar_site.py` e abrir `site/index.html`
 
 ## Na página
 
-- **Fecho de Wall Street:** um bloco no topo com o último fecho do S&P 500 e do Nasdaq e a variação do dia (Yahoo Finance, sem chave). Se a leitura falhar, o bloco não aparece.
-- **Resumo do dia:** até quatro linhas com a notícia principal de cada tema, logo abaixo do fecho.
-- **Destaques:** os três cartões principais (com preferência a notícias dos EUA e com imagem, um por tema), no topo da lista.
-- **Etiquetas de setor:** cada cartão mostra até duas etiquetas (Fed & Juros, Cripto, Tecnologia, Energia, Bancos, Automóvel, Saúde, Defesa, Consumo & Retalho, Imobiliário), com base nas palavras do título e do resumo já traduzidos.
-- **Filtro de região:** botões no topo para ver Tudo, EUA, PT & Mundo ou ★ Guardados. A escolha fica guardada no telemóvel.
-- **Filtro de setor:** uma segunda fila de botões mostra só os setores que existem na página; combina com o filtro de região.
-- **Notícias lidas:** ao tocar num cartão, ele fica marcado como lido (mais apagado e com a etiqueta "Lida") neste telemóvel, guardado no `localStorage`. A barra tem "Ocultar lidas", "Marcar todas como lidas" e o número de notícias por ler.
-- **Guardar para ler depois:** o botão ☆ Guardar em cada cartão guarda a notícia em ★ Guardados (no `localStorage`).
-- **Horas relativas:** a hora de cada notícia aparece como "há 20 min" ou "há 3 h"; a página atualiza esse texto sozinha enquanto está aberta.
-- **App no telemóvel:** o site pode ser adicionado ao ecrã principal (manifest, ícones e service worker). Depois de aberto uma vez, abre mesmo com rede fraca; a página continua a ir buscar a versão nova quando há rede.
+- **O meu portefólio:** bloco no topo com o último fecho e a variação do dia das 7 empresas. Se a leitura falhar, o bloco não aparece.
+- **Fecho de Wall Street:** bloco com o último fecho do S&P 500 e do Nasdaq e a variação do dia (Yahoo Finance, sem chave). Se a leitura falhar, o bloco não aparece.
+- **Calendário do mercado:** próximos resultados de empresas (★ nas do portefólio), decisões da Fed (datas publicadas pela Fed) e dados importantes dos EUA (inflação, emprego, PIB, PCE) da semana. As datas são previstas e podem mudar.
+- **Mais falado esta semana:** os 4 temas mais presentes nos títulos das últimas 168 horas (chips e IA, Fed e juros, tarifas e China, petróleo e energia, etc.).
+- **Fim de semana:** ao sábado e ao domingo, um bloco extra com o fecho da semana e o que vem a seguir.
+- **Resumo do dia:** até quatro linhas com a notícia principal de cada tema.
+- **Destaques:** os três cartões principais (com preferência a notícias dos EUA e do AS Club, com imagem, um por tema). Cada destaque tem uma linha "Porque importa" gerada por regras simples.
+- **Selos de movimento:** etiquetas como "Subida forte", "Queda forte", "Perto de máximos" ou "Volatilidade" quando o título tem palavras desse tipo.
+- **Empresas e cotações:** cada cartão com empresa conhecida mostra o ticker (botão que filtra só essa empresa) e uma ligação "Ver cotação" para o Yahoo Finance.
+- **Filtros:** Tudo, EUA, PT & Mundo, ★ Guardados e ★ Portefólio; atalhos "EUA · Big Tech", "EUA · Fed & juros", "EUA · Energia" e "EUA · Bancos"; filtro por setor (só os setores presentes) e por empresa (tickers presentes).
+- **Só o essencial:** botão que esconde imagens, resumos e etiquetas e deixa só títulos e fontes.
+- **Notícias lidas e guardados:** ao tocar num cartão, fica marcado como lido neste telemóvel; o botão ☆ Guardar guarda em ★ Guardados (no `localStorage`).
+- **Horas relativas:** a hora de cada notícia aparece como "há 20 min" ou "há 3 h" e atualiza-se sozinha.
+- **App no telemóvel:** o site pode ser adicionado ao ecrã principal (manifest, ícones e service worker).
+
+## Boletim semanal por email
+
+O workflow `semanal.yml` corre ao domingo e envia um email com o portefólio (cotações e notícias), as principais notícias de mercado, os temas da semana e a agenda. Usa o [Resend](https://resend.com) (plano gratuito, sem bibliotecas extra; a API é chamada por HTTPS).
+
+Para ativar, criar uma conta gratuita no Resend, criar uma chave de API e guardar no GitHub em **Settings → Secrets and variables → Actions**:
+
+- `RESEND_API_KEY`: a chave da API do Resend.
+- `EMAIL_TO`: o email que recebe o boletim (pode ter vários, separados por vírgula).
+- `EMAIL_FROM` (opcional): o remetente. Sem domínio próprio, deixar o valor por defeito `Finanças do Dia <onboarding@resend.dev>`, que só envia para o email da conta Resend.
+
+Sem estes segredos, o workflow corre na mesma e o boletim não é enviado.
 
 ## Tradução e imagens
 
@@ -48,17 +66,24 @@ Para testar localmente: `python scripts/gerar_site.py` e abrir `site/index.html`
 O gerador está dividido em módulos pequenos na pasta `scripts/`:
 
 - `gerar_site.py`: ponto de entrada; corre tudo e escreve `site/index.html`.
-- `config.py`: fontes (`FEEDS`), temas, palavras-chave e limites.
+- `config.py`: fontes (`FEEDS`), temas, palavras-chave, portefólio e limites.
 - `ruido.py`: palavras de ruído (política, entretenimento, desporto, casos sociais) e palavras claramente de mercado.
 - `filtros.py`: palavras de finanças e a regra que remove o ruído.
 - `setores.py`: etiquetas de setor dos cartões.
+- `portfolio.py`: empresas do portefólio, deteção de tickers e cotações (Yahoo Finance).
+- `impacto.py`: selos de movimento, linha "Porque importa" e ligação à cotação.
+- `calendario.py`: resultados, Fed e dados dos EUA (fontes gratuitas).
+- `semana.py`: temas da semana, fecho semanal e bloco de fim de semana.
+- `extras.py`: blocos e filtros novos da página.
 - `util.py`: limpeza de texto, imagens, tradução, datas e cotações de Wall Street.
 - `asclub.py`: leitura da página pública de notícias do AS Club (com nova tentativa, tempo limite e limite de tamanho).
 - `selecao.py`: remove duplicados e escolhe os candidatos de cada tema (EUA e AS Club primeiro).
 - `noticias.py`: leitura dos feeds, classificação por tema, tradução e agrupamento.
 - `pagina.py`: HTML da página única.
 - `estilos.py`: CSS e favicon da página.
-- `appjs.py`: JavaScript da página (tema, filtros, lidas, guardados, horas relativas).
+- `appjs.py`: JavaScript da página (tema, filtros, lidas, guardados, só o essencial, horas relativas).
 - `pwa.py`: manifest, service worker e ícones para abrir o site como app no telemóvel.
+- `boletim.py`: boletim semanal por email (Resend).
+- `verificar_links.py`: verifica ligações e imagens do site publicado.
 
-Para alterar fontes ou temas, editar `FEEDS` (e, se preciso, `PALAVRAS`) em `scripts/config.py`.
+Para alterar fontes, temas ou o portefólio, editar `FEEDS`, `PALAVRAS` ou `PORTFOLIO_TICKERS` em `scripts/config.py` e `PORTFOLIO` em `scripts/portfolio.py`.
