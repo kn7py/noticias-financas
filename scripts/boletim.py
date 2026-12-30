@@ -14,6 +14,7 @@ from config import LISBOA, SITE_URL
 from noticias import agrupar, montar_selecao, recolher, selecionar, traduzir_itens
 from portfolio import TICKERS_PORTFOLIO, cotacoes_portfolio, tickers_do_texto, url_cotacao
 from semana import temas_da_semana
+from tom import linha_tons
 
 RESEND_URL = "https://api.resend.com/emails"
 
@@ -69,7 +70,9 @@ def corpo_email(por_tema: dict[str, list[dict]], agora: datetime, noticias: list
             '<h2 style="color:#0b6b4f;font-size:15px;letter-spacing:.04em;text-transform:uppercase;margin:22px 0 6px">Agenda</h2><ul style="padding:0 0 0 18px;margin:0">'
             + "".join(
                 f'<li style="margin:0 0 6px;font-size:14px"><b>{_esc(_rotulo_dia(e["data"], agora))}</b> — '
-                f'{"★ " if e.get("portfolio") else ""}{_esc(e["titulo"])} <span style="color:#5d646b">({_esc(e["tipo"])})</span></li>'
+                f'{"★ " if e.get("portfolio") else ""}{_esc(e["titulo"])}'
+                + (f' — {_esc(e["estimativa"])}' if e.get("estimativa") else "")
+                + f' <span style="color:#5d646b">({_esc(e["tipo"])})</span></li>'
                 for e in eventos
             ) + "</ul>"
         )
@@ -80,6 +83,7 @@ def corpo_email(por_tema: dict[str, list[dict]], agora: datetime, noticias: list
         f'<a href="{_esc(SITE_URL)}" style="color:#0b6b4f">abrir o site</a></p>'
         + linhas_cot
         + '<h2 style="color:#0b6b4f;font-size:15px;letter-spacing:.04em;text-transform:uppercase;margin:22px 0 6px">Empresas do seu portefólio</h2>'
+        + (linha_tons(carteira) if carteira else "")
         + (_linhas(carteira, True) or '<p style="color:#5d646b;font-size:14px">Sem notícias novas sobre o portefólio esta semana.</p>')
         + '<h2 style="color:#0b6b4f;font-size:15px;letter-spacing:.04em;text-transform:uppercase;margin:22px 0 6px">Mercado</h2>'
         + _linhas(outros)
