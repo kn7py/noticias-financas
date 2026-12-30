@@ -56,9 +56,20 @@ def _resultados(agora: datetime, limite: datetime) -> list[dict]:
             if not (agora - timedelta(hours=12) <= dia <= limite):
                 continue
             nome = NOMES_PORTFOLIO.get(ticker) or GRANDES.get(ticker) or ticker
+            estimativa = (linha.get("estimate") or "").strip()
+            moeda = (linha.get("currency") or "USD").strip().upper()
+            est_txt = ""
+            if estimativa:
+                try:
+                    valor = float(estimativa)
+                    simbolo = "$" if moeda == "USD" else moeda + " "
+                    valor_txt = f"{valor:.2f}".replace(".", ",")
+                    est_txt = f"lucro est. {valor_txt} {simbolo}/a\u00e7\u00e3o"
+                except ValueError:
+                    est_txt = ""
             saida.append({
                 "data": dia, "tipo": "Resultado", "titulo": f"{nome} ({ticker})",
-                "portfolio": ticker in TICKERS_PORTFOLIO, "ticker": ticker,
+                "portfolio": ticker in TICKERS_PORTFOLIO, "ticker": ticker, "estimativa": est_txt,
             })
     except Exception:
         pass
@@ -149,7 +160,9 @@ def bloco_eventos(eventos: list[dict], agora: datetime, maximo: int = 6) -> str:
         linhas.append(
             f'<li><time>{esc(_rotulo_dia(e["data"], agora))}</time> '
             f'<span class="evt evt-{esc(e["tipo"].lower())}">{esc(e["tipo"])}</span> '
-            f'{etiqueta}{esc(e["titulo"])}</li>'
+            f'{etiqueta}{esc(e["titulo"])}'
+            + (f' <small class="est">{esc(e["estimativa"])}</small>' if e.get("estimativa") else "")
+            + '</li>'
         )
     return (
         '<section class="calendario" aria-label="Calendário de mercado">'
