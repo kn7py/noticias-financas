@@ -51,6 +51,8 @@ RUIDO = {
     "opinion", "my brother", "my sister", "my husband", "my wife", "my son", "my daughter", "my mom",
     "my dad", "my parents", "travel insurance", "medicare", "bomb threat", "evacuated", "evacuation",
     "inheritance", "late brother", "late father", "late mother", "fiduciary",
+    # histórias pessoais ("Homem que...", "Mulher que...") sem palavras de mercado no título
+    "man who", "woman who", "homem que", "mulher que",
 }
 
 # Palavras claramente de mercado: se o título tiver ruído (guerra, ataque, parlamento...),
@@ -65,11 +67,11 @@ MERCADO = {
     "investimento", "investimentos", "investidor", "investidores", "fusao", "aquisicao", "ipo", "falencia",
     "credito", "emprestimo", "emprestimos", "chips", "semicondutores", "semicondutor", "gnl", "tecnologia",
     "inteligencia artificial", "recompra", "capitalizacao", "estimativas", "tregua comercial", "guerra comercial",
-    "controlo de exportacoes", "dow jones", "s&p 500", "s&p", "nasdaq", "wall street", "wall st", "dax", "cac",
+    "controlo de exportacoes", "s&p 500", "s&p", "nasdaq", "wall street", "wall st", "dax", "cac",
     "ftse", "stoxx", "psi",
     "oil", "gold", "stock", "stocks", "market", "markets", "shares", "yields", "bonds", "inflation", "tariffs",
     "tariff", "trade", "earnings", "profit", "revenue", "merger", "acquisition", "bank", "banks", "dollar",
-    "crypto", "semiconductors", "semiconductor", "exports", "imports", "economy", "rates",
+    "crypto", "semiconductors", "semiconductor", "exports", "imports", "economy", "inflation", "rates",
     # grandes empresas (notícias de mercado em português e em inglês)
     "nvidia", "apple", "tesla", "microsoft", "alphabet", "google", "amazon", "meta", "openai", "spacex",
     "anthropic", "salesforce", "intel", "amd", "qualcomm", "tsmc", "broadcom", "oracle", "palantir",
