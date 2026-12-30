@@ -1,4 +1,4 @@
-"""Leitura dos feeds, classificação por tema, tradução, agrupamento e seleção."""
+"""Leitura dos feeds, classificação por tema, tradução e agrupamento."""
 from __future__ import annotations
 
 import concurrent.futures
@@ -6,15 +6,16 @@ import re
 import sys
 import urllib.request
 import xml.etree.ElementTree as ET
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 
+from asclub import ler_asclub
 from config import (
-    CANDIDATOS_POR_FONTE, CANDIDATOS_POR_TEMA, CATEGORIAS_EXCLUIDAS, FEEDS,
-    JANELA_FALLBACK_HORAS, JANELA_HORAS, MAX_POR_FONTE, MAX_POR_FONTE_SECUNDARIA, MAX_POR_TEMA,
-    MAX_SECUNDARIAS_POR_TEMA, TEMAS, USER_AGENT,
+    AS_CLUB_URL, CATEGORIAS_EXCLUIDAS, FEEDS, MAX_POR_FONTE, MAX_POR_FONTE_SECUNDARIA,
+    MAX_POR_TEMA, MAX_SECUNDARIAS_POR_TEMA, TEMAS, USER_AGENT,
 )
 from filtros import PADROES, STOPWORDS, e_dos_eua, e_ruido
+from selecao import _prioritaria, selecionar
 from setores import setores_do_item
 from util import (
     imagem_da_pagina, imagem_do_item, limpar_html, limpar_resumo, sem_acentos, traduzir, truncar,
@@ -87,6 +88,8 @@ def data_publicacao(item: ET.Element) -> datetime | None:
 
 def ler_feed(config) -> list[dict]:
     nome, url, idioma, tema_omissao, so_financas = config
+    if url == AS_CLUB_URL:
+        return ler_asclub(nome, idioma, tema_omissao, so_financas, classificar)
     bruto = descarregar(url)
     root = ET.fromstring(bruto)
     itens = root.findall(".//item")
@@ -154,10 +157,6 @@ def ler_feed_atom(nome, itens, idioma, tema_omissao, so_financas):
     return noticias
 
 
-def chave_dedup(titulo: str) -> str:
-    return re.sub(r"[^a-z0-9]+", "", sem_acentos(titulo))[:70]
-
-
 def recolher(agora: datetime):
     noticias: list[dict] = []
     erros: list[str] = []
@@ -173,48 +172,6 @@ def recolher(agora: datetime):
                 erros.append(f"{nome}: {e}")
                 print(f"[erro] {nome}: {e}", file=sys.stderr)
     return noticias, erros
-
-
-def selecionar(noticias: list[dict], agora: datetime) -> dict[str, list[dict]]:
-    # Ordena por data (mais recentes primeiro) e remove duplicados.
-    noticias.sort(key=lambda n: n["data"], reverse=True)
-    vistos: set[str] = set()
-    unicas = []
-    for n in noticias:
-        k = chave_dedup(n["titulo"])
-        klink = n["link"].split("?")[0].rstrip("/")
-        if k in vistos or klink in vistos:
-            continue
-        vistos.add(k)
-        vistos.add(klink)
-        unicas.append(n)
-
-    por_tema: dict[str, list[dict]] = {t: [] for t, _ in TEMAS}
-    for tema, _ in TEMAS:
-        candidatos = [n for n in unicas if n["tema"] == tema]
-        limite = agora - timedelta(hours=JANELA_HORAS)
-        dentro = [n for n in candidatos if n["data"] >= limite]
-        if not dentro:
-            limite = agora - timedelta(hours=JANELA_FALLBACK_HORAS)
-            dentro = [n for n in candidatos if n["data"] >= limite]
-        # Mercado dos EUA primeiro; depois português; depois mais recentes.
-        dentro.sort(key=lambda n: (
-            0 if e_dos_eua(n["fonte"], n["titulo"], n.get("resumo", "")) else 1,
-            0 if n["idioma"] == "pt" else 1,
-            -n["data"].timestamp(),
-        ))
-        # Limita por fonte para o resumo ser variado.
-        por_fonte: dict[str, list[dict]] = {}
-        escolhidas: list[dict] = []
-        for n in dentro:
-            if len(por_fonte.get(n["fonte"], [])) >= CANDIDATOS_POR_FONTE:
-                continue
-            por_fonte.setdefault(n["fonte"], []).append(n)
-            escolhidas.append(n)
-            if len(escolhidas) >= CANDIDATOS_POR_TEMA:
-                break
-        por_tema[tema] = escolhidas
-    return por_tema
 
 
 def traduzir_itens(itens: list[dict]) -> None:
@@ -278,7 +235,7 @@ def montar_selecao(grupos: list[list[dict]]) -> dict[str, list[dict]]:
     por_tema: dict[str, list[dict]] = {t: [] for t, _ in TEMAS}
     por_fonte: dict[str, dict[str, int]] = {t: {} for t, _ in TEMAS}
     secundarias: dict[str, int] = {t: 0 for t, _ in TEMAS}
-    preparados: list[tuple[bool, dict]] = []
+    preparados: list[tuple[bool, bool, dict]] = []
     for grupo in grupos:
         # Representante: em português, com imagem, mais recente.
         rep = sorted(
@@ -286,6 +243,7 @@ def montar_selecao(grupos: list[list[dict]]) -> dict[str, list[dict]]:
             key=lambda m: (0 if m["idioma"] == "pt" else 1, 0 if m.get("imagem") else 1, -m["data"].timestamp()),
         )[0]
         dos_eua = any(e_dos_eua(m["fonte"], m["titulo"], m.get("resumo", "")) for m in grupo)
+        prioritaria = any(_prioritaria(m["fonte"], m["titulo"], m.get("resumo", "")) for m in grupo)
         if not rep.get("imagem"):
             rep["imagem"] = next((m["imagem"] for m in grupo if m.get("imagem")), "")
         outras: list[tuple[str, str]] = []
@@ -298,24 +256,25 @@ def montar_selecao(grupos: list[list[dict]]) -> dict[str, list[dict]]:
         rep["outras"] = outras[:4]
         rep["eua"] = dos_eua
         rep["setores"] = setores_do_item(rep["titulo"], rep.get("resumo", ""))
-        preparados.append((dos_eua, rep))
-    # EUA primeiro; fontes locais só preenchem o resto, com limite.
+        preparados.append((prioritaria, dos_eua, rep))
+    # Prioridade: fontes dos EUA e AS Club; as restantes fontes locais só preenchem o resto, com limite.
     preparados.sort(key=lambda c: (
         0 if c[0] else 1,
-        0 if c[1]["idioma"] == "pt" else 1,
-        0 if c[1].get("imagem") else 1,
-        -c[1]["data"].timestamp(),
+        0 if c[1] else 1,
+        0 if c[2]["idioma"] == "pt" else 1,
+        0 if c[2].get("imagem") else 1,
+        -c[2]["data"].timestamp(),
     ))
-    for dos_eua, rep in preparados:
+    for prioritaria, dos_eua, rep in preparados:
         tema = rep["tema"]
         if len(por_tema[tema]) >= MAX_POR_TEMA:
             continue
-        limite = MAX_POR_FONTE if dos_eua else MAX_POR_FONTE_SECUNDARIA
+        limite = MAX_POR_FONTE if prioritaria else MAX_POR_FONTE_SECUNDARIA
         if por_fonte[tema].get(rep["fonte"], 0) >= limite:
             continue
-        if not dos_eua and secundarias[tema] >= MAX_SECUNDARIAS_POR_TEMA:
+        if not prioritaria and secundarias[tema] >= MAX_SECUNDARIAS_POR_TEMA:
             continue
-        if not dos_eua:
+        if not prioritaria:
             secundarias[tema] += 1
         por_fonte[tema][rep["fonte"]] = por_fonte[tema].get(rep["fonte"], 0) + 1
         por_tema[tema].append(rep)
