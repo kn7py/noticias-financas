@@ -9,10 +9,13 @@ from __future__ import annotations
 import sys
 from datetime import datetime, timezone
 
+from calendario import eventos_proximos
 from config import SAIDA, TEMAS
 from noticias import agrupar, montar_selecao, preparar_imagens, recolher, selecionar, traduzir_itens
 from pagina import gerar_html
+from portfolio import cotacoes_portfolio
 from pwa import escrever_pwa
+from semana import fecho_semanal, temas_da_semana
 from util import cotacoes_wall_street
 
 def main() -> int:
@@ -32,8 +35,14 @@ def main() -> int:
         print("Sem notícias: nenhuma fonte respondeu ou nenhuma notícia recente foi encontrada. A página anterior fica intacta.", file=sys.stderr)
         return 1
     fecho = cotacoes_wall_street()
+    extras = {
+        "portfolio": cotacoes_portfolio(),
+        "eventos": eventos_proximos(agora),
+        "temas": temas_da_semana(noticias, agora),
+        "fecho_semanal": fecho_semanal(),
+    }
     SAIDA.parent.mkdir(parents=True, exist_ok=True)
-    SAIDA.write_text(gerar_html(por_tema, agora, total, len(erros), fecho), encoding="utf-8")
+    SAIDA.write_text(gerar_html(por_tema, agora, total, len(erros), fecho, extras), encoding="utf-8")
     escrever_pwa(SAIDA.parent, agora)
     print(f"Página gerada: {SAIDA} ({total} notícias; {len(erros)} fontes com falha; {len(fecho)} índices)", file=sys.stderr)
     for tema, _ in TEMAS:
