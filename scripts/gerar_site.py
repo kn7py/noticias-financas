@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 
 from calendario import eventos_proximos
 from config import SAIDA, TEMAS
+from dividendos import descarregar_logos
 from noticias import agrupar, montar_selecao, preparar_imagens, recolher, selecionar, traduzir_itens
 from pagina import gerar_html
 from portfolio import cotacoes_portfolio
@@ -40,6 +41,7 @@ def main() -> int:
         "eventos": eventos_proximos(agora),
         "temas": temas_da_semana(noticias, agora),
         "fecho_semanal": fecho_semanal(),
+        "logos": descarregar_logos(SAIDA.parent / "logos"),
     }
     SAIDA.parent.mkdir(parents=True, exist_ok=True)
     SAIDA.write_text(gerar_html(por_tema, agora, total, len(erros), fecho, extras), encoding="utf-8")
