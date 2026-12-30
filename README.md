@@ -21,15 +21,15 @@ Para testar localmente: `python scripts/gerar_site.py` e abrir `site/index.html`
 ## Seleção das notícias
 
 - **Foco no mercado:** notícias do AS Club, de fontes americanas (CNBC Markets, CNBC Business, CNBC Economy, MarketWatch, Investing.com) ou com palavras do mercado americano (Wall Street, S&P 500, Nasdaq, Fed, Treasuries, dólar, Nvidia, Apple, Tesla, semicondutores, tarifas, etc.) têm prioridade e podem ocupar até 5 lugares por fonte e tema. As restantes fontes (Jornal de Negócios, ECO, InfoMoney, BBC Business, CNBC Top sem tema americano) ficam limitadas a 1 cartão por fonte e 3 por tema.
-- **AS Club:** os cartões do AS Club surgem com o título e a imagem, como nas publicações do AS News, e o título já está em português de Portugal. As notícias do AS Club sem palavras de finanças ou mercado são descartadas.
-- **Foco sempre no mercado financeiro:** cada notícia tem de ter pelo menos uma palavra de finanças ou mercado (no título ou no resumo) para entrar na página. Política, conflitos militares, entretenimento, desporto, casos sociais, crime e saúde ficam de fora, tal como colunas de conselhos pessoais (heranças, reformas, "o meu irmão..."). Se o título tiver uma palavra de ruído (guerra, ataque, parlamento, congresso), só passa quando tem também uma palavra claramente de mercado (bolsa, juros, tarifas, inflação, petróleo, chips, Fed, empresa conhecida) ou o nome de uma grande empresa.
+- **AS Club:** os cartões do AS Club surgem com o título e a imagem, como nas publicações do AS News, e o título já está em português de Portugal. As notícias do AS Club sem palavras de finanças ou mercado são descartadas. A página pública é lida com 2 tentativas, tempo limite de 20 segundos e limite de 10 MB; se falhar (rede, erro do servidor ou mudança de layout), o AS Club fica de fora dessa atualização, o rodapé indica a falha e o site é gerado na mesma com as outras fontes. Se nenhuma fonte responder, a página anterior fica intacta.
+- **Foco sempre no mercado financeiro:** cada notícia tem de ter pelo menos uma palavra de finanças ou mercado (no título ou no resumo) para entrar na página. Política, conflitos militares, entretenimento, desporto, casos sociais, crime e saúde ficam de fora, tal como colunas de conselhos pessoais (heranças, reformas, "o meu irmão..."), histórias pessoais sem palavras de mercado ("Homem que...") e ofertas isentas de impostos entre familiares. Se o título tiver uma palavra de ruído (guerra, ataque, parlamento, congresso), só passa quando tem também uma palavra claramente de mercado (bolsa, juros, tarifas, inflação, petróleo, chips, Fed, empresa conhecida) ou o nome de uma grande empresa.
 - **Notícias repetidas:** notícias de fontes diferentes com o mesmo assunto são juntas num só cartão. O cartão mostra a fonte principal, a imagem e uma linha "Também em:" com ligações às outras fontes.
 
 ## Na página
 
-- **Fecho de Wall Street:** um bloco no topo com o último fecho do S&P 500, Nasdaq e Dow Jones e a variação do dia (Yahoo Finance, sem chave). Se a leitura falhar, o bloco não aparece.
+- **Fecho de Wall Street:** um bloco no topo com o último fecho do S&P 500 e do Nasdaq e a variação do dia (Yahoo Finance, sem chave). Se a leitura falhar, o bloco não aparece.
 - **Resumo do dia:** até quatro linhas com a notícia principal de cada tema, logo abaixo do fecho.
-- **Destaques:** os três cartões principais (com preferência a notícias do AS Club e dos EUA e com imagem, um por tema), no topo da lista.
+- **Destaques:** os três cartões principais (com preferência a notícias dos EUA e com imagem, um por tema), no topo da lista.
 - **Etiquetas de setor:** cada cartão mostra até duas etiquetas (Fed & Juros, Cripto, Tecnologia, Energia, Bancos, Automóvel, Saúde, Defesa, Consumo & Retalho, Imobiliário), com base nas palavras do título e do resumo já traduzidos.
 - **Filtro de região:** botões no topo para ver Tudo, EUA, PT & Mundo ou ★ Guardados. A escolha fica guardada no telemóvel.
 - **Filtro de setor:** uma segunda fila de botões mostra só os setores que existem na página; combina com o filtro de região.
@@ -53,7 +53,7 @@ O gerador está dividido em módulos pequenos na pasta `scripts/`:
 - `filtros.py`: palavras de finanças e a regra que remove o ruído.
 - `setores.py`: etiquetas de setor dos cartões.
 - `util.py`: limpeza de texto, imagens, tradução, datas e cotações de Wall Street.
-- `asclub.py`: leitura da página pública de notícias do AS Club.
+- `asclub.py`: leitura da página pública de notícias do AS Club (com nova tentativa, tempo limite e limite de tamanho).
 - `selecao.py`: remove duplicados e escolhe os candidatos de cada tema (EUA e AS Club primeiro).
 - `noticias.py`: leitura dos feeds, classificação por tema, tradução e agrupamento.
 - `pagina.py`: HTML da página única.
