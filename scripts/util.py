@@ -231,9 +231,9 @@ def esc(texto: str) -> str:
 
 
 def cotacoes_wall_street() -> list[dict]:
-    """Últimos fechos dos três índices de Wall Street (Yahoo Finance, sem chave)."""
+    """Últimos fechos do S&P 500 e do Nasdaq (Yahoo Finance, sem chave)."""
     saida: list[dict] = []
-    for nome, simbolo in (("S&P 500", "^GSPC"), ("Nasdaq", "^IXIC"), ("Dow Jones", "^DJI")):
+    for nome, simbolo in (("S&P 500", "^GSPC"), ("Nasdaq", "^IXIC")):
         try:
             url = (
                 "https://query1.finance.yahoo.com/v8/finance/chart/"
