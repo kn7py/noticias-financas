@@ -6,10 +6,14 @@ from datetime import datetime, timedelta
 from appjs import JS
 from calendario import bloco_eventos
 from config import FEEDS, LISBOA, MESES, MESES_LONGOS, TEMAS
+from dividendos import planilha_html
 from estilos import CSS, FAVICON
 from extras import empresas_filtros_html, portfolio_html, regiao_extras_html
-from impacto import badges_html, e_portfolio, empresas_atributo, empresas_html, porque_html
+from glossario import dados_html, glossario_html, marcar, sheet_html
+from impacto import badges_html, e_portfolio, empresas_atributo, empresas_html, ma_atributo, porque_html
+from movimentos import bloco_movimentos
 from semana import bloco_fim_de_semana, temas_html
+from tom import tom_badge_html
 from setores import SETORES
 from util import data_longa, esc, iso_local, url_imagem_leve
 
@@ -60,7 +64,8 @@ def _bloco_fecho(fecho: list[dict] | None) -> str:
 
 
 def _cartao(n: dict, agora: datetime, destaque: bool = False) -> str:
-    resumo = f'<p class="resumo">{esc(n["resumo"])}</p>' if n["resumo"] else ""
+    resumo = f'<p class="resumo">{marcar(n["resumo"])}</p>' if n["resumo"] else ""
+    tom_badge = tom_badge_html(n) if e_portfolio(n) else ""
     porque = porque_html(n) if destaque else ""
     setores = n.get("setores") or []
     etiquetas = "".join(f'<span class="setor">{esc(s)}</span>' for s in setores)
@@ -88,7 +93,7 @@ def _cartao(n: dict, agora: datetime, destaque: bool = False) -> str:
     port = ' data-portfolio="1"' if e_portfolio(n) else ""
     return (
         f'<article class="noticia" data-regiao="{regiao}" data-setores="{esc("|".join(setores))}"'
-        f' data-empresas="{esc(empresas_atributo(n))}"{port}>'
+        f' data-empresas="{esc(empresas_atributo(n))}"{port}{ma_atributo(n)}>'
         f'<h3><a href="{esc(n["link"])}" target="_blank" rel="noopener noreferrer">{esc(n["titulo"])}</a></h3>'
         f'{porque}'
         f'{foto}'
@@ -98,7 +103,7 @@ def _cartao(n: dict, agora: datetime, destaque: bool = False) -> str:
         '<span class="sep">·</span>'
         f'<time datetime="{iso_local(n["data"])}">{esc(_quando(n["data"], agora))}</time>'
         f'{etiquetas}'
-        f'{badges_html(n)}{empresas_html(n)}'
+        f'{badges_html(n)}{tom_badge}{empresas_html(n)}'
         '<span class="lida-tag">Lida</span>'
         '<button class="guardar" type="button" aria-pressed="false" aria-label="Guardar para ler depois">☆ Guardar</button>'
         '</p>'
@@ -176,6 +181,9 @@ def gerar_html(por_tema: dict[str, list[dict]], agora: datetime, total: int, fal
         + temas_html(temas)
     )
     filtro_empresas = empresas_filtros_html(listas, destaques)
+    todos_itens = [x for _, x in destaques] + [n for l in listas.values() for n in l]
+    mov_fortes = bloco_movimentos(extras.get("portfolio") or [], todos_itens)
+    dividendos = planilha_html(extras.get("logos") or {})
 
     nav = "".join(
         f'<a href="#{t}">{rotulo}</a>' for t, rotulo in TEMAS if listas.get(t)
@@ -266,7 +274,9 @@ def gerar_html(por_tema: dict[str, list[dict]], agora: datetime, total: int, fal
 </div>
 <main class="wrap" id="topo">
 {_bloco_fecho(fecho)}
+{mov_fortes}
 {port}
+{dividendos}
 {topo_extra}
 {resumo_dia}
 {''.join(secoes)}
@@ -276,7 +286,10 @@ def gerar_html(por_tema: dict[str, list[dict]], agora: datetime, total: int, fal
   <p>Esta página é gerada automaticamente duas vezes por dia e não tem publicidade nem rastreio.</p>
   <p>© {ano} · Página pessoal de António</p>
 </footer>
+{glossario_html()}
 </main>
+{sheet_html()}
+{dados_html()}
 <script>{JS}</script>
 <script>if('serviceWorker' in navigator){{window.addEventListener('load',function(){{navigator.serviceWorker.register('sw.js').catch(function(){{}})}})}}</script>
 </body>
