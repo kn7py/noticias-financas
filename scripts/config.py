@@ -13,6 +13,10 @@ except Exception:  # sem base de dados de fusos horários: usa UTC
 
 RAIZ = Path(__file__).resolve().parent.parent
 SAIDA = RAIZ / "site" / "index.html"
+SITE_URL = "https://kn7py.github.io/noticias-financas/"
+
+# Empresas do portefólio de António (usadas no filtro e nos blocos da página).
+PORTFOLIO_TICKERS = {"NVDA", "AMZN", "MCD", "O", "VICI", "LOW", "PEP"}
 
 USER_AGENT = "Mozilla/5.0 (compatible; NoticiasFinancas/1.0; +https://github.com/kn7py/noticias-financas)"
 
