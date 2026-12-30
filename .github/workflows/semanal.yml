@@ -1,0 +1,30 @@
+name: Boletim semanal e verificação de ligações
+
+on:
+  schedule:
+    # Todos os domingos às 17:00 UTC (18:00 em Lisboa no inverno).
+    - cron: "0 17 * * 0"
+  workflow_dispatch: {}
+
+jobs:
+  semanal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Obter o código
+        uses: actions/checkout@v4
+
+      - name: Instalar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verificar ligações e imagens do site
+        run: python scripts/verificar_links.py
+
+      - name: Enviar boletim semanal por email
+        run: python scripts/boletim.py
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+          EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
