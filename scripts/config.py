@@ -16,8 +16,12 @@ SAIDA = RAIZ / "site" / "index.html"
 
 USER_AGENT = "Mozilla/5.0 (compatible; NoticiasFinancas/1.0; +https://github.com/kn7py/noticias-financas)"
 
+# Página pública do AS Club (notícias de mercado em português; lida diretamente, sem RSS).
+AS_CLUB_URL = "https://www.asclub.pt/noticias"
+
 # (nome da fonte, url, idioma, tema por omissão, só finanças?)
 FEEDS = [
+    ("AS Club", AS_CLUB_URL, "pt", "mercados", True),
     ("Jornal de Negócios", "https://www.jornaldenegocios.pt/rss", "pt", "economia", False),
     ("ECO", "https://eco.sapo.pt/feed/", "pt", "economia", False),
     ("InfoMoney", "https://www.infomoney.com.br/feed/", "pt", "economia", True),
@@ -36,6 +40,9 @@ FONTES_EUA = {
     "CNBC Markets", "CNBC Business", "CNBC Economy",
     "MarketWatch", "MarketWatch Bulletins", "Investing.com",
 }
+
+# Fontes prioritárias: mercado dos EUA e AS Club (notícias de mercado em português).
+FONTES_PRIORITARIAS = FONTES_EUA | {"AS Club"}
 
 # Categorias que indicam opinião, publicidade ou assuntos não financeiros.
 CATEGORIAS_EXCLUIDAS = {
@@ -59,6 +66,10 @@ PALAVRAS = {
         "petroleo", "brent", "commodities", "juros", "yields", "stocks", "stock market", "markets",
         "market", "shares", "currencies", "currency", "oil", "gold", "bitcoin", "crypto",
         "bond yields", "treasury", "wall street", "futures", "rally", "selloff", "ipo", "analise tecnica",
+        "sobe", "sobem", "subida", "cai", "caem", "queda", "afunda", "afundam", "dispara", "disparam",
+        "recua", "recuam", "recupera", "recuperam", "valoriza", "desvaloriza", "estimativas", "analistas",
+        "pre-market", "after-hours", "recompra", "capitalizacao", "maximos", "minimos", "semicondutores",
+        "semicondutor", "chips", "ciber", "ciberseguranca", "gnl", "potencial de subida", "futuros",
     ],
     "empresas": [
         "empresa", "empresas", "negocios", "resultados", "lucros", "prejuizos", "receitas", "faturacao",
@@ -68,6 +79,10 @@ PALAVRAS = {
         "company", "companies", "earnings", "profit", "revenue", "merger", "acquisition", "takeover",
         "bank", "banks", "airline", "airlines", "retail", "tesla", "apple", "nvidia", "openai",
         "billion", "deal", "stake", "shares", "layoffs", "factory", "business", "firm",
+        "spacex", "anthropic", "salesforce", "alphabet", "google", "microsoft", "meta", "amazon",
+        "intel", "amd", "broadcom", "oracle", "palantir", "exxon", "chevron", "boeing", "robinhood",
+        "vistra", "nebius", "nio", "investimento", "investimentos", "participacao", "energetica",
+        "energeticas", "encomenda", "encomendas", "fornecedor", "fornecedores", "inteligencia artificial",
     ],
     "economia": [
         "economia", "economico", "economica", "inflacao", "pib", "crescimento", "recessao", "desemprego",
@@ -80,6 +95,8 @@ PALAVRAS = {
         "deficit", "debt", "housing", "prices", "consumer", "spending", "interest rates", "rate cut",
         "rate hike", "labour", "labor", "budget", "stimulus", "sanctions", "jobless", "payrolls",
         "consumer credit", "productivity", "unit labor costs", "hiring", "economic",
+        "tregua comercial", "guerra comercial", "restricoes", "restricao", "controlo de exportacoes",
+        "export controls",
     ],
 }
 
