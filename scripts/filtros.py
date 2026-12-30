@@ -65,7 +65,7 @@ PADRAO_FORTE = re.compile(r"\b(?:" + "|".join(re.escape(p) for p in sorted(FINAN
 
 # Palavras que mostram ligação ao mercado dos EUA.
 EUA = {
-    "wall street", "wall st", "s&p 500", "s&p", "nasdaq", "dow jones", "nyse", "fed", "federal reserve",
+    "wall street", "wall st", "s&p 500", "s&p", "nasdaq", "nyse", "fed", "federal reserve",
     "reserva federal", "fomc", "powell", "treasury", "yields", "tesouro", "eua", "estados unidos",
     "u.s.", "america", "american", "trump", "tarifas", "tariffs", "dolar", "dollar", "nvidia", "apple",
     "tesla", "microsoft", "alphabet", "google", "amazon", "meta", "openai", "bitcoin", "cripto",
@@ -96,6 +96,10 @@ PADRAO_RUIDO_FORTE = re.compile(
     r"fundo fiduciario|fundos fiduciarios|fiduciary|"
     r"nao, obrigado|problemas financeiros)\b"
 )
+PADRAO_PESSOAL = re.compile(
+    r"\b(?:gifting|giving away|oferecer|presentear|dar)\b[^.]{0,50}\b(?:tax[- ]free|isentos? de impostos)\b"
+    r"|\b(?:family expectations|expectativas da familia)\b"
+)
 PADRAO_POLITICA_TITULO = re.compile(
     r"\b(parlamento|assembleia da republica|deputados|requerimento|audicao parlamentar|comissao parlamentar|"
     r"chama ministro|ministro ao parlamento)\b"
@@ -112,7 +116,7 @@ def e_ruido(titulo: str, categoria: str, resumo: str) -> bool:
     alvo = sem_acentos(f"{titulo} {resumo[:300]}")
     if PADRAO_VIDEO_TITULO.search(alvo_titulo) or PADRAO_OPINIAO_TITULO.search(alvo_titulo):
         return True
-    if PADRAO_RUIDO_FORTE.search(alvo_titulo):
+    if PADRAO_RUIDO_FORTE.search(alvo_titulo) or PADRAO_PESSOAL.search(alvo_titulo):
         return True
     if PADRAO_POLITICA_TITULO.search(alvo_titulo) and not PADRAO_ORCAMENTO.search(alvo_titulo):
         return True
