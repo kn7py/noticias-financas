@@ -79,6 +79,31 @@ article.noticia[hidden],section.tema[hidden],nav.temas a[hidden],.filtros button
 .resumo-dia a{color:var(--text);text-decoration:none}
 .resumo-dia a:hover,.resumo-dia a:focus{color:var(--accent);text-decoration:underline}
 section.destaques article.noticia{border-color:var(--accent)}
+.fecho.port .indices{grid-template-columns:repeat(2,1fr)}
+.port-grid .indice span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calendario,.fim-semana,.temas-semana{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px 10px;margin:10px 0 0;box-shadow:var(--shadow)}
+.calendario h2,.fim-semana h2,.temas-semana h2{margin:0 0 6px;font-size:.84rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);font-weight:800}
+.calendario ul,.fim-semana ul{list-style:none;margin:0;padding:0}
+.calendario li,.fim-semana li{margin:0 0 5px;font-size:.88rem;line-height:1.4}
+.calendario time{color:var(--muted);font-weight:600;font-size:.8rem;margin-right:4px}
+.evt{font-size:.68rem;font-weight:700;padding:1px 6px;border-radius:999px;background:var(--chip);color:var(--muted);margin-right:4px}
+.evt-resultado{background:var(--accent-soft);color:var(--accent)}
+.nota-calc{margin:6px 0 0;font-size:.72rem;color:var(--muted)}
+.temas-semana p{margin:0;font-size:.9rem;line-height:1.45}
+.semana-fecho{margin:0 0 8px;font-size:.9rem}
+.semana-fecho em,.fim-semana em{font-style:normal;font-weight:700}
+.semana-fecho em.sobe,.fim-semana em.sobe{color:var(--sobe)}
+.semana-fecho em.desce,.fim-semana em.desce{color:var(--desce)}
+.porque{margin:0 0 8px;padding:7px 9px;border-radius:8px;background:var(--accent-soft);font-size:.86rem;line-height:1.4}
+.porque strong{color:var(--accent)}
+.radar{font-size:.7rem;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--chip);color:var(--muted)}
+.radar-sobe{background:var(--accent-soft);color:var(--sobe)}
+.radar-desce{background:var(--chip);color:var(--desce)}
+.radar-max{background:var(--accent-soft);color:var(--accent)}
+.ticker{background:var(--accent-soft);color:var(--accent);border:0;font-size:.72rem;font-weight:700;padding:2px 7px;border-radius:999px;cursor:pointer;font-family:inherit}
+.cotacao{color:var(--accent);font-size:.72rem;font-weight:600;text-decoration:none}
+.filtros-empresa button[data-empresa=""]{opacity:.9}
+body.essencial article.noticia figure.foto,body.essencial article.noticia p.resumo,body.essencial article.noticia .setor,body.essencial article.noticia .outras,body.essencial article.noticia .radar,body.essencial .porque,body.essencial article.noticia .lida-tag{display:none}
 """
 
 FAVICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b6b4f'/%3E%3Cpath d='M14 42l10-12 9 7 14-19' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
