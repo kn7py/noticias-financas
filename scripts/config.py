@@ -16,7 +16,7 @@ SAIDA = RAIZ / "site" / "index.html"
 SITE_URL = "https://kn7py.github.io/noticias-financas/"
 
 # Empresas do portefólio de António (usadas no filtro e nos blocos da página).
-PORTFOLIO_TICKERS = {"NVDA", "AMZN", "MCD", "O", "VICI", "LOW", "PEP"}
+PORTFOLIO_TICKERS = {"NVDA", "AMZN", "MCD", "O", "VICI", "HD", "PEP"}
 
 USER_AGENT = "Mozilla/5.0 (compatible; NoticiasFinancas/1.0; +https://github.com/kn7py/noticias-financas)"
 
@@ -45,7 +45,7 @@ FONTES_EUA = {
     "MarketWatch", "MarketWatch Bulletins", "Investing.com",
 }
 
-# Fontes prioritárias: mercado dos EUA e AS Club (notícias de mercado em português).
+# Fontes prioritárias: mercado dos EUA e AS Club.
 FONTES_PRIORITARIAS = FONTES_EUA | {"AS Club"}
 
 # Categorias que indicam opinião, publicidade ou assuntos não financeiros.
