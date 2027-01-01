@@ -69,6 +69,8 @@ function iniciar(){
  aplicar();tempo();setInterval(tempo,60000);
  document.addEventListener('click',function(e){
   var t=e.target;if(!t||!t.closest)return;
+  var vb=t.closest('[data-vista]');
+  if(vb){var vv=vb.getAttribute('data-vista')||'noticias',pv=vv==='portefolio',vn=document.getElementById('vista-noticias'),vp=document.getElementById('vista-portfolio');if(vn&&vp){vn.hidden=pv;vp.hidden=!pv;document.body.classList.toggle('ver-portfolio',pv);var vbs=document.querySelectorAll('.vistas button');for(var vi=0;vi<vbs.length;vi++){vbs[vi].setAttribute('aria-pressed',vbs[vi].getAttribute('data-vista')===vv?'true':'false');}window.scrollTo(0,0);}return}
   var tm=t.closest('button.termo');
   if(tm){var tt=tm.getAttribute('data-termo')||'';abrirSheet(tt,gl[tt]||gl[tt.toLowerCase()]||'');return}
   var dv=t.closest('.dv-mes');
