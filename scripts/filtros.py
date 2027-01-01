@@ -76,7 +76,7 @@ EUA = {
     "dolares", "semicondutores", "semicondutor", "chips", "semiconductors", "spacex", "anthropic",
     "salesforce", "exxon", "chevron", "robinhood", "vistra", "nebius", "palantir", "oracle",
     "broadcom", "ciberseguranca", "gnl", "mcdonald", "mcdonalds", "realty income", "vici",
-    "lowe", "lowes", "pepsico", "pepsi",
+    "home depot", "homedepot", "pepsico", "pepsi",
 }
 PADRAO_EUA = re.compile(r"\b(?:" + "|".join(re.escape(p) for p in sorted(EUA, key=len, reverse=True)) + r")\b")
 
