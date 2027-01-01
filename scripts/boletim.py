@@ -7,10 +7,11 @@ import json
 import os
 import sys
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from calendario import _rotulo_dia, eventos_proximos
 from config import LISBOA, SITE_URL
+from dividendos import dividendos_proximos
 from noticias import agrupar, montar_selecao, recolher, selecionar, traduzir_itens
 from portfolio import TICKERS_PORTFOLIO, cotacoes_portfolio, tickers_do_texto, url_cotacao
 from semana import temas_da_semana
@@ -76,12 +77,39 @@ def corpo_email(por_tema: dict[str, list[dict]], agora: datetime, noticias: list
                 for e in eventos
             ) + "</ul>"
         )
+    limite7 = agora + timedelta(days=7)
+    alertas_res = [
+        e for e in (extras.get("eventos") or [])
+        if e.get("portfolio") and e.get("tipo") == "Resultado"
+        and agora <= e["data"] <= limite7
+    ]
+    alertas_div = dividendos_proximos(agora, 7)
+    partes_al: list[str] = []
+    for e in alertas_res:
+        partes_al.append(
+            f'<li style="margin:0 0 6px;font-size:14px"><b>{_esc(_rotulo_dia(e["data"], agora))}</b> — '
+            f'resultados de {_esc(e["titulo"])}'
+            + (f' <span style="color:#5d646b">({_esc(e["estimativa"])})</span>' if e.get("estimativa") else "")
+            + '</li>'
+        )
+    for d in alertas_div:
+        partes_al.append(
+            f'<li style="margin:0 0 6px;font-size:14px"><b>{_esc(d["quando"])}</b> — '
+            f'dividendo de {_esc(d["nome"])} ({_esc(d["ticker"])}) <span style="color:#5d646b">(previsto)</span></li>'
+        )
+    alertas = ""
+    if partes_al:
+        alertas = (
+            '<h2 style="color:#0b6b4f;font-size:15px;letter-spacing:.04em;text-transform:uppercase;margin:22px 0 6px">Alertas dos próximos 7 dias</h2>'
+            '<ul style="padding:0 0 0 18px;margin:0">' + "".join(partes_al) + "</ul>"
+        )
     return (
         '<div style="font-family:-apple-system,Segoe UI,Arial,sans-serif;color:#16181a;line-height:1.5;max-width:640px;margin:0 auto">'
         f'<h1 style="font-size:22px;margin:0 0 4px">Finanças do Dia <span style="color:#0b6b4f">·</span> boletim semanal</h1>'
         f'<p style="color:#5d646b;font-size:13px;margin:0 0 6px">Semana de {agora.astimezone(LISBOA):%d/%m/%Y} · '
         f'<a href="{_esc(SITE_URL)}" style="color:#0b6b4f">abrir o site</a></p>'
         + linhas_cot
+        + alertas
         + '<h2 style="color:#0b6b4f;font-size:15px;letter-spacing:.04em;text-transform:uppercase;margin:22px 0 6px">Empresas do seu portefólio</h2>'
         + (linha_tons(carteira) if carteira else "")
         + (_linhas(carteira, True) or '<p style="color:#5d646b;font-size:14px">Sem notícias novas sobre o portefólio esta semana.</p>')
