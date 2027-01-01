@@ -8,7 +8,7 @@ from calendario import bloco_eventos
 from config import FEEDS, LISBOA, MESES, MESES_LONGOS, TEMAS
 from dividendos import planilha_html
 from estilos import CSS, FAVICON
-from extras import empresas_filtros_html, portfolio_html, portfolio_page_html, regiao_extras_html
+from extras import empresas_filtros_html, portfolio_page_html, regiao_extras_html
 from glossario import dados_html, glossario_html, marcar, sheet_html
 from impacto import badges_html, e_portfolio, empresas_atributo, empresas_html, ma_atributo, porque_html
 from movimentos import bloco_movimentos
@@ -172,7 +172,6 @@ def gerar_html(por_tema: dict[str, list[dict]], agora: datetime, total: int, fal
     for t, x in destaques:
         listas[t] = [y for y in listas[t] if y is not x]
     resumo_dia = _bloco_resumo(destaques, listas)
-    port = portfolio_html(extras.get("portfolio") or [])
     eventos = extras.get("eventos") or []
     temas = extras.get("temas") or []
     topo_extra = (
@@ -283,7 +282,6 @@ def gerar_html(por_tema: dict[str, list[dict]], agora: datetime, total: int, fal
 <div id="vista-noticias">
 {_bloco_fecho(fecho)}
 {mov_fortes}
-{port}
 {dividendos}
 {topo_extra}
 {resumo_dia}
