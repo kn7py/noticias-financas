@@ -8,7 +8,7 @@ from calendario import bloco_eventos
 from config import FEEDS, LISBOA, MESES, MESES_LONGOS, TEMAS
 from dividendos import planilha_html
 from estilos import CSS, FAVICON
-from extras import empresas_filtros_html, portfolio_html, regiao_extras_html
+from extras import empresas_filtros_html, portfolio_html, portfolio_page_html, regiao_extras_html
 from glossario import dados_html, glossario_html, marcar, sheet_html
 from impacto import badges_html, e_portfolio, empresas_atributo, empresas_html, ma_atributo, porque_html
 from movimentos import bloco_movimentos
@@ -184,6 +184,9 @@ def gerar_html(por_tema: dict[str, list[dict]], agora: datetime, total: int, fal
     todos_itens = [x for _, x in destaques] + [n for l in listas.values() for n in l]
     mov_fortes = bloco_movimentos(extras.get("portfolio") or [], todos_itens)
     dividendos = planilha_html(extras.get("logos") or {})
+    vista_portfolio = portfolio_page_html(
+        extras.get("portfolio") or [], todos_itens, extras.get("logos") or {}, agora
+    )
 
     nav = "".join(
         f'<a href="#{t}">{rotulo}</a>' for t, rotulo in TEMAS if listas.get(t)
@@ -256,6 +259,10 @@ def gerar_html(por_tema: dict[str, list[dict]], agora: datetime, total: int, fal
     <button class="tema-btn" type="button" aria-label="Mudar entre modo claro e escuro">☽</button>
   </div>
 </header>
+<div class="vistas" role="group" aria-label="Vistas">
+  <button type="button" data-vista="noticias" aria-pressed="true">Notícias</button>
+  <button type="button" data-vista="portefolio" aria-pressed="false">O meu portefólio</button>
+</div>
 <nav class="temas" aria-label="Temas">{nav}</nav>
 <div class="filtros filtros-regiao" role="group" aria-label="Filtrar por região">
   <button type="button" data-filtro="tudo" aria-pressed="true">Tudo</button>
@@ -273,6 +280,7 @@ def gerar_html(por_tema: dict[str, list[dict]], agora: datetime, total: int, fal
   <span class="por-ler" aria-live="polite"></span>
 </div>
 <main class="wrap" id="topo">
+<div id="vista-noticias">
 {_bloco_fecho(fecho)}
 {mov_fortes}
 {port}
@@ -280,6 +288,8 @@ def gerar_html(por_tema: dict[str, list[dict]], agora: datetime, total: int, fal
 {topo_extra}
 {resumo_dia}
 {''.join(secoes)}
+</div>
+{vista_portfolio}
 <footer class="rodape">
   <p>{total} notícias de {len(FEEDS)} fontes públicas, com foco sempre no mercado financeiro e no mercado dos EUA (Wall Street, Fed, empresas e tecnologia): AS Club, CNBC, MarketWatch, Investing.com e BBC Business, mais Jornal de Negócios, ECO e InfoMoney. Os títulos e resumos das fontes internacionais são traduzidos automaticamente para português e podem ter pequenos erros; toque num título para ler a notícia completa na fonte original. Os cartões que abrir ficam marcados como lidos neste telemóvel e pode tocar em ☆ Guardar para os ver depois em ★ Guardados; a página é atualizada duas vezes por dia, de manhã e depois do fecho de Wall Street. Pode também adicioná-la ao ecrã principal do telemóvel para a abrir como app.</p>
   {nota}
