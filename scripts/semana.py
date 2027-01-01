@@ -21,7 +21,7 @@ TOPICOS = {
     "Big Tech": ["apple", "microsoft", "alphabet", "google", "amazon", "meta platforms", "tesla", "salesforce"],
     "Bancos": ["jpmorgan", "goldman", "morgan stanley", "bancos", "banca", "credito"],
     "Cripto": ["bitcoin", "ethereum", "cripto", "criptomoedas", "crypto"],
-    "Portefólio": ["nvidia", "amazon", "mcdonald", "realty income", "vici", "lowe", "pepsico", "pepsi"],
+    "Portefólio": ["nvidia", "amazon", "mcdonald", "realty income", "vici", "home depot", "pepsico", "pepsi"],
 }
 PADROES = {
     rotulo: re.compile(r"\b(?:" + "|".join(re.escape(p) for p in sorted(pals, key=len, reverse=True)) + r")\b")
