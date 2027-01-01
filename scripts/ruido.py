@@ -77,7 +77,7 @@ MERCADO = {
     "anthropic", "salesforce", "intel", "amd", "qualcomm", "tsmc", "broadcom", "oracle", "palantir",
     "jpmorgan", "goldman sachs", "morgan stanley", "berkshire", "boeing", "exxon", "chevron", "netflix",
     "moderna", "pfizer", "robinhood", "vistra", "nebius", "galp", "mcdonald", "mcdonalds",
-    "realty income", "vici", "lowe", "lowes", "pepsico", "pepsi",
+    "realty income", "vici", "home depot", "homedepot", "pepsico", "pepsi",
 }
 
 PADRAO_MERCADO = re.compile(r"\b(?:" + "|".join(re.escape(p) for p in sorted(MERCADO, key=len, reverse=True)) + r")\b")
