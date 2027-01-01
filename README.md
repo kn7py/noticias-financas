@@ -4,7 +4,7 @@ Site pessoal de notícias financeiras de António. Atualiza-se sozinho duas veze
 
 - **Site:** https://kn7py.github.io/noticias-financas/
 - **Foco:** o mercado financeiro, com prioridade ao mercado dos EUA (Wall Street, Fed, empresas e tecnologia) e às notícias do AS Club (ações, resultados, chips, IA, energia). As notícias dos EUA e do AS Club aparecem primeiro; as outras fontes portuguesas e a BBC preenchem no máximo 3 cartões por tema.
-- **Portefólio:** Nvidia (NVDA), Amazon (AMZN), McDonald's (MCD), Realty Income (O), VICI Properties (VICI), Lowe's (LOW) e PepsiCo (PEP).
+- **Portefólio:** Nvidia (NVDA), Amazon (AMZN), McDonald's (MCD), Realty Income (O), VICI Properties (VICI), Home Depot (HD) e PepsiCo (PEP).
 - **Fontes:** AS Club (página pública `/noticias`, lida diretamente porque não tem RSS ativo), feeds RSS públicos da CNBC (Markets, Business, Economy e Top), MarketWatch (Top Stories e Bulletins), Investing.com, BBC Business, Jornal de Negócios, ECO e InfoMoney.
 - **Temas:** Mercados, Empresas, Economia e Mundo.
 - **Custo:** zero. Usa GitHub Actions (geração), GitHub Pages (hospedagem), Yahoo Finance (cotações), Alpha Vantage (resultados e estimativas), ForexFactory (agenda macro), Google (logotipos) e Resend (email).
