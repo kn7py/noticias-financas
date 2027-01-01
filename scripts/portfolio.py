@@ -18,7 +18,7 @@ PORTFOLIO = [
     ("MCD", "McDonald's", ["mcdonald's", "mcdonalds", "mcdonald", "mcd"]),
     ("O", "Realty Income", ["realty income"]),
     ("VICI", "VICI Properties", ["vici properties", "vici"]),
-    ("LOW", "Lowe's", ["lowe's", "lowes", "lowe"]),
+    ("HD", "Home Depot", ["home depot", "homedepot"]),
     ("PEP", "PepsiCo", ["pepsico", "pepsi"]),
 ]
 TICKERS_PORTFOLIO = {t for t, _, _ in PORTFOLIO}
@@ -26,7 +26,7 @@ TICKERS_PORTFOLIO = {t for t, _, _ in PORTFOLIO}
 # Outras empresas conhecidas: ligação "Ver cotação" (ticker -> palavras).
 TICKERS = {
     "NVDA": ["nvidia"], "AMZN": ["amazon.com", "amazon"], "MCD": ["mcdonald's", "mcdonalds", "mcdonald", "mcd"],
-    "O": ["realty income"], "VICI": ["vici properties", "vici"], "LOW": ["lowe's", "lowes", "lowe"],
+    "O": ["realty income"], "VICI": ["vici properties", "vici"], "HD": ["home depot", "homedepot"],
     "PEP": ["pepsico", "pepsi"], "AAPL": ["apple"], "MSFT": ["microsoft"], "GOOGL": ["alphabet", "google"],
     "META": ["meta platforms"], "TSLA": ["tesla"], "AVGO": ["broadcom"], "INTC": ["intel"], "AMD": ["amd"],
     "QCOM": ["qualcomm"], "TSM": ["tsmc"], "ORCL": ["oracle"], "PLTR": ["palantir"], "CRM": ["salesforce"],

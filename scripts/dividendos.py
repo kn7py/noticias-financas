@@ -18,12 +18,12 @@ DIVIDENDOS = [
     ("MCD", "McDonald's", "mcdonalds.com", [3, 6, 9, 12]),
     ("O", "Realty Income", "realtyincome.com", list(range(1, 13))),
     ("VICI", "VICI Properties", "viciproperties.com", [1, 4, 7, 10]),
-    ("LOW", "Lowe's", "lowes.com", [2, 5, 8, 11]),
+    ("HD", "Home Depot", "homedepot.com", [3, 6, 9, 12]),
     ("PEP", "PepsiCo", "pepsico.com", [1, 4, 7, 10]),
 ]
 CORES = {
     "NVDA": "#76b900", "AMZN": "#ff9900", "MCD": "#ffc72c", "O": "#1f6fb2",
-    "VICI": "#2f5e8f", "LOW": "#004990", "PEP": "#c8102e",
+    "VICI": "#2f5e8f", "HD": "#f96302", "PEP": "#c8102e",
 }
 
 
@@ -98,7 +98,7 @@ def planilha_html(logos: dict[str, str] | None = None) -> str:
         '<div class="dv-topo"><h2>Calendário de dividendos</h2>'
         '<span class="dv-sub">Empresas do meu portefólio · meses de pagamento</span></div>'
         '<div class="dv-scroll"><div class="dv-grelha">' + "".join(colunas) + '</div></div>'
-        '<p class="dv-nota">Realty Income (O) e VICI pagam trimestral; Nvidia, McDonald\'s, Lowe\'s e PepsiCo '
+        '<p class="dv-nota">Realty Income (O) e VICI pagam trimestral; Nvidia, McDonald\'s, Home Depot e PepsiCo '
         'também são trimestrais (meses habituais). Amazon não paga dividendos. '
         'Toque num mês para ver os nomes.</p>'
         '</section>'
