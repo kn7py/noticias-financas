@@ -4,9 +4,10 @@ from __future__ import annotations
 import concurrent.futures
 import re
 import urllib.request
+from datetime import datetime, timedelta
 from pathlib import Path
 
-from config import USER_AGENT
+from config import LISBOA, MESES_LONGOS, USER_AGENT
 from util import esc
 
 MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
@@ -103,3 +104,45 @@ def planilha_html(logos: dict[str, str] | None = None) -> str:
         'Toque num mês para ver os nomes.</p>'
         '</section>'
     )
+
+
+def proximo_dividendo(ticker: str, agora: datetime) -> str | None:
+    """Próximo mês de pagamento previsto para a empresa (None se não existir)."""
+    linha = next((x for x in DIVIDENDOS if x[0] == ticker), None)
+    if linha is None:
+        return None
+    meses = linha[3]
+    if not meses:
+        return "Não paga dividendos."
+    hoje = agora.astimezone(LISBOA)
+    for ano in (hoje.year, hoje.year + 1):
+        for m in meses:
+            if (ano, m) >= (hoje.year, hoje.month):
+                return f"{MESES_LONGOS[m - 1]} de {ano}"
+    return None
+
+
+def dividendos_proximos(agora: datetime, dias: int = 7) -> list[dict]:
+    """Empresas do portefólio com pagamento previsto nos próximos `dias` dias."""
+    local = agora.astimezone(LISBOA)
+    fim = local + timedelta(days=dias)
+    meses_janela: list[tuple[int, int]] = []
+    d = local.replace(day=1)
+    while d.date() <= fim.date():
+        meses_janela.append((d.year, d.month))
+        d = (d.replace(day=28) + timedelta(days=4)).replace(day=1)
+    alertas: list[dict] = []
+    for ticker, nome, _, meses in DIVIDENDOS:
+        if not meses:
+            continue
+        for ano, m in meses_janela:
+            if m in meses:
+                alertas.append({
+                    "ticker": ticker,
+                    "nome": nome,
+                    "ano": ano,
+                    "mes": m,
+                    "quando": f"{MESES_LONGOS[m - 1]} de {ano}",
+                })
+                break
+    return alertas
