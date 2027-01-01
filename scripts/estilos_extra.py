@@ -46,4 +46,33 @@ CSS_EXTRA = """
 .dv-logo img{width:18px;height:18px;object-fit:contain;display:block}
 .dv-letra{background:var(--c,#2f6fed)}
 .dv-nota{margin:8px 2px 0;font-size:.7rem;color:#7d8790;line-height:1.4}
+
+.vistas{display:flex;gap:6px;padding:8px 14px 0;max-width:680px;margin:0 auto}
+.vistas button{flex:1;font:inherit;font-size:.84rem;font-weight:700;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer}
+.vistas button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+body.ver-portfolio nav.temas,body.ver-portfolio .filtros,body.ver-portfolio .barra{display:none}
+.port-topo{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.port-topo h2{margin:0}
+.ver-port{font:inherit;font-size:.78rem;font-weight:700;background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:5px 12px;cursor:pointer}
+#vista-portfolio{margin-top:10px}
+.pf-topo h2{margin:0 0 2px;font-size:1.05rem}
+.pf-sub{margin:0 0 10px;color:var(--muted);font-size:.8rem}
+.pf-grelha{display:grid;gap:10px;grid-template-columns:1fr}
+@media(min-width:560px){.pf-grelha{grid-template-columns:1fr 1fr}}
+.pcartao{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow)}
+.pcab{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.pcab h3{margin:0;font-size:.98rem;line-height:1.2}
+.ptick{font-size:.74rem;color:var(--muted);font-weight:700}
+.pdados{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.plabel{display:block;font-size:.68rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:2px}
+.pdados strong{font-size:1rem}
+.pdados em{font-style:normal;font-weight:700;font-size:.8rem;margin-left:4px}
+.pdados em.sobe{color:var(--sobe)}
+.pdados em.desce{color:var(--desce)}
+.pdiv{font-size:.88rem;font-weight:600}
+.pnot{margin:0 0 8px;font-size:.84rem;line-height:1.4}
+.pnot a{color:var(--text);text-decoration:none;font-weight:600}
+.pnot a:hover{color:var(--accent);text-decoration:underline}
+.pf-sem{color:var(--muted)}
+.pcot{display:inline-block;font-size:.78rem;font-weight:700;color:var(--accent);text-decoration:none}
 """
