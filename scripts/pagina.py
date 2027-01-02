@@ -5,6 +5,7 @@ from datetime import datetime, timedelta
 
 from appjs import JS
 from calendario import bloco_eventos
+from carteira import CARTEIRA_HTML, CARTEIRA_JS
 from config import FEEDS, LISBOA, MESES, MESES_LONGOS, TEMAS
 from dividendos import planilha_html
 from estilos import CSS, FAVICON
@@ -188,6 +189,7 @@ def gerar_html(por_tema: dict[str, list[dict]], agora: datetime, total: int, fal
         extras.get("portfolio") or [], todos_itens, extras.get("logos") or {}, agora
     )
     vista_simulador = simulador_page_html(extras.get("logos") or {})
+    vista_carteira = CARTEIRA_HTML
 
     nav = "".join(
         f'<a href="#{t}">{rotulo}</a>' for t, rotulo in TEMAS if listas.get(t)
@@ -264,6 +266,7 @@ def gerar_html(por_tema: dict[str, list[dict]], agora: datetime, total: int, fal
   <button type="button" data-vista="noticias" aria-pressed="true">Notícias</button>
   <button type="button" data-vista="portefolio" aria-pressed="false">O meu portefólio</button>
   <button type="button" data-vista="simulador" aria-pressed="false">Simulador</button>
+  <button type="button" data-vista="carteira" aria-pressed="false">Carteira</button>
 </div>
 <nav class="temas" aria-label="Temas">{nav}</nav>
 <div class="filtros filtros-regiao" role="group" aria-label="Filtrar por região">
@@ -292,6 +295,7 @@ def gerar_html(por_tema: dict[str, list[dict]], agora: datetime, total: int, fal
 </div>
 {vista_portfolio}
 {vista_simulador}
+{vista_carteira}
 <footer class="rodape">
   <p>{total} notícias de {len(FEEDS)} fontes públicas, com foco sempre no mercado financeiro e no mercado dos EUA (Wall Street, Fed, empresas e tecnologia): AS Club, CNBC, MarketWatch, Investing.com e BBC Business, mais Jornal de Negócios, ECO e InfoMoney. Os títulos e resumos das fontes internacionais são traduzidos automaticamente para português e podem ter pequenos erros; toque num título para ler a notícia completa na fonte original. Os cartões que abrir ficam marcados como lidos neste telemóvel e pode tocar em ☆ Guardar para os ver depois em ★ Guardados; a página é atualizada duas vezes por dia, de manhã e depois do fecho de Wall Street. Pode também adicioná-la ao ecrã principal do telemóvel para a abrir como app.</p>
   {nota}
@@ -303,7 +307,8 @@ def gerar_html(por_tema: dict[str, list[dict]], agora: datetime, total: int, fal
 {sheet_html()}
 {dados_html()}
 <script>{JS}
-{SIM_JS}</script>
+{SIM_JS}
+{CARTEIRA_JS}</script>
 <script>if('serviceWorker' in navigator){{window.addEventListener('load',function(){{navigator.serviceWorker.register('sw.js').catch(function(){{}})}})}}</script>
 </body>
 </html>

@@ -91,6 +91,11 @@ O gerador está dividido em módulos pequenos na pasta `scripts/`:
 - `estilos.py`: CSS e favicon da página.
 - `estilos_extra.py`: CSS dos blocos novos (movimentos, dividendos, tom, glossário).
 - `appjs.py`: JavaScript da página (tema, filtros, lidas, guardados, glossário, só o essencial, horas relativas).
+- `carteira.py`: aba Carteira (HTML, CSS e JavaScript). Importa o Excel da XTB no telemóvel, confere os totais e mostra resumo, posições, rendimento, evolução, planeamento (rebalanceamento e simulador), impostos, movimentos e backup. Os dados ficam no localStorage.
+- `carteira_js1.py`: leitura do ficheiro .xlsx da XTB (zip + XML, sem bibliotecas) e conferência dos totais.
+- `carteira_js2.py`: metadados dos ativos, XIRR, TWR, série mensal estimada, risco, dividendos, alocações e raio-X dos ETFs.
+- `carteira_js3.py`: formatação, gráficos e vistas Resumo, Posições, Rendimento e Evolução.
+- `carteira_js4.py`: planeamento, impostos, movimentos, dados/backup, importação e eventos.
 - `pwa.py`: manifest, service worker e ícones para abrir o site como app no telemóvel.
 - `boletim.py`: boletim semanal por email (Resend).
 - `verificar_links.py`: verifica ligações e imagens do site publicado.

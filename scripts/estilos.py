@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from estilos_extra import CSS_EXTRA
+from carteira import CARTEIRA_CSS
 
 CSS = """
 :root{--bg:#f6f6f3;--card:#ffffff;--text:#16181a;--muted:#5d646b;--line:#e3e5e2;--accent:#0b6b4f;--accent-soft:#e6f2ec;--chip:#eef0ed;--shadow:0 1px 2px rgba(0,0,0,.04)}
@@ -106,6 +107,6 @@ section.destaques article.noticia{border-color:var(--accent)}
 .cotacao{color:var(--accent);font-size:.72rem;font-weight:600;text-decoration:none}
 .filtros-empresa button[data-empresa=""]{opacity:.9}
 body.essencial article.noticia figure.foto,body.essencial article.noticia p.resumo,body.essencial article.noticia .setor,body.essencial article.noticia .outras,body.essencial article.noticia .radar,body.essencial .porque,body.essencial article.noticia .lida-tag,body.essencial .tom,body.essencial .mov-fortes,body.essencial .dv-plan,body.essencial .glossario{display:none}
-""" + CSS_EXTRA
+""" + CSS_EXTRA + CARTEIRA_CSS
 
 FAVICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b6b4f'/%3E%3Cpath d='M14 42l10-12 9 7 14-19' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
