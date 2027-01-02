@@ -1,0 +1,29 @@
+name: Aplicar pacote Simulador
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  aplicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruir e aplicar
+        run: |
+          python3 - <<'PY'
+          import base64, lzma, tarfile, io, glob
+          partes = []
+          for p in sorted(glob.glob('pack/p*.txt')):
+              partes.append(open(p, encoding='utf-8').read().strip()[1:])
+          tf = tarfile.open(fileobj=io.BytesIO(lzma.decompress(base64.b64decode(''.join(partes)))))
+          tf.extractall('.')
+          print('extraido', tf.getnames())
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add scripts
+          git commit -m "Finanças: remover O meu portefólio; simulador com valor total e percentagens"
+          git rm -r pack .github/workflows/aplicar_carteira.yml
+          git commit -m "Limpar pacote temporário"
+          git push origin main
