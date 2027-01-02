@@ -1,0 +1,34 @@
+name: Aplicar pacote Carteira
+on:
+  push:
+    paths:
+      - "pack/**"
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  aplicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruir ficheiros
+        run: |
+          python3 - <<'PY'
+          import base64, lzma, json, os, glob
+          b=''.join(open(f).read().strip().lstrip('~') for f in sorted(glob.glob('pack/p*.txt')))
+          raw=lzma.decompress(base64.b64decode(b))
+          hdr,data=raw.split(b'\n',1)
+          pos=0
+          for path,n in json.loads(hdr):
+              os.makedirs(os.path.dirname(path) or '.',exist_ok=True)
+              open(path,'wb').write(data[pos:pos+n]); pos+=n
+          print('ok',pos,len(data))
+          PY
+      - name: Commit e push
+        run: |
+          rm -rf pack .github/workflows/aplicar_carteira.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "feat: add Carteira tab with XTB import and full dashboard"
+          git push origin HEAD:main
