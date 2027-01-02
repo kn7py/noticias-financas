@@ -13,6 +13,7 @@ from glossario import dados_html, glossario_html, marcar, sheet_html
 from impacto import badges_html, e_portfolio, empresas_atributo, empresas_html, ma_atributo, porque_html
 from movimentos import bloco_movimentos
 from semana import bloco_fim_de_semana, temas_html
+from simulador import SIM_JS, simulador_page_html
 from tom import tom_badge_html
 from setores import SETORES
 from util import data_longa, esc, iso_local, url_imagem_leve
@@ -186,6 +187,7 @@ def gerar_html(por_tema: dict[str, list[dict]], agora: datetime, total: int, fal
     vista_portfolio = portfolio_page_html(
         extras.get("portfolio") or [], todos_itens, extras.get("logos") or {}, agora
     )
+    vista_simulador = simulador_page_html(extras.get("logos") or {})
 
     nav = "".join(
         f'<a href="#{t}">{rotulo}</a>' for t, rotulo in TEMAS if listas.get(t)
@@ -261,6 +263,7 @@ def gerar_html(por_tema: dict[str, list[dict]], agora: datetime, total: int, fal
 <div class="vistas" role="group" aria-label="Vistas">
   <button type="button" data-vista="noticias" aria-pressed="true">Notícias</button>
   <button type="button" data-vista="portefolio" aria-pressed="false">O meu portefólio</button>
+  <button type="button" data-vista="simulador" aria-pressed="false">Simulador</button>
 </div>
 <nav class="temas" aria-label="Temas">{nav}</nav>
 <div class="filtros filtros-regiao" role="group" aria-label="Filtrar por região">
@@ -288,6 +291,7 @@ def gerar_html(por_tema: dict[str, list[dict]], agora: datetime, total: int, fal
 {''.join(secoes)}
 </div>
 {vista_portfolio}
+{vista_simulador}
 <footer class="rodape">
   <p>{total} notícias de {len(FEEDS)} fontes públicas, com foco sempre no mercado financeiro e no mercado dos EUA (Wall Street, Fed, empresas e tecnologia): AS Club, CNBC, MarketWatch, Investing.com e BBC Business, mais Jornal de Negócios, ECO e InfoMoney. Os títulos e resumos das fontes internacionais são traduzidos automaticamente para português e podem ter pequenos erros; toque num título para ler a notícia completa na fonte original. Os cartões que abrir ficam marcados como lidos neste telemóvel e pode tocar em ☆ Guardar para os ver depois em ★ Guardados; a página é atualizada duas vezes por dia, de manhã e depois do fecho de Wall Street. Pode também adicioná-la ao ecrã principal do telemóvel para a abrir como app.</p>
   {nota}
@@ -298,7 +302,8 @@ def gerar_html(por_tema: dict[str, list[dict]], agora: datetime, total: int, fal
 </main>
 {sheet_html()}
 {dados_html()}
-<script>{JS}</script>
+<script>{JS}
+{SIM_JS}</script>
 <script>if('serviceWorker' in navigator){{window.addEventListener('load',function(){{navigator.serviceWorker.register('sw.js').catch(function(){{}})}})}}</script>
 </body>
 </html>
