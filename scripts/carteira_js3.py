@@ -141,7 +141,6 @@ function onboarding(){
  +'<li>Toca em <strong>Importar XTB</strong> e escolhe esse ficheiro.</li>'
  +'<li>O programa lê as folhas <em>Cash Operations</em>, <em>Open Positions</em> e <em>Closed Positions</em>, confere os totais com os da XTB e mostra tudo neste telemóvel.</li></ol>'
  +'<p>Nada é enviado para a internet. Os dados ficam guardados apenas neste navegador (localStorage). Podes exportar um backup em JSON quando quiseres.</p>'
- +'<p class="car-nota">Funciona no iPhone com iOS 16.4 ou mais recente (Safari). No ecrã principal como app, o armazenamento é separado do Safari.</p>'
  +'</div>';
 }
 NS.pintaResumo=function(){

@@ -96,6 +96,8 @@ O gerador está dividido em módulos pequenos na pasta `scripts/`:
 - `carteira_js2.py`: metadados dos ativos, XIRR, TWR, série mensal estimada, risco, dividendos, alocações e raio-X dos ETFs.
 - `carteira_js3.py`: formatação, gráficos e vistas Resumo, Posições, Rendimento e Evolução.
 - `carteira_js4.py`: planeamento, impostos, movimentos, dados/backup, importação e eventos.
+- `carteira_js5.py`: Mercado — cotações em tempo real através de um Worker com palavra-chave, cache no telemóvel, histórico real e benchmark (S&P 500), dividendos de mercado, lista de acompanhamento e alertas de preço.
+- `cotacoes/worker.js`: Worker (Freebuff Sites/Cloudflare) que pede cotações e histórico ao Yahoo Finance (com Stooq como alternativa) e exige o segredo `CHAVE` no cabeçalho `X-Chave`. Só recebe tickers.
 - `pwa.py`: manifest, service worker e ícones para abrir o site como app no telemóvel.
 - `boletim.py`: boletim semanal por email (Resend).
 - `verificar_links.py`: verifica ligações e imagens do site publicado.

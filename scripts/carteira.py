@@ -8,8 +8,9 @@ from carteira_js1 import CAR_JS1
 from carteira_js2 import CAR_JS2
 from carteira_js3 import CAR_JS3
 from carteira_js4 import CAR_JS4
+from carteira_js5 import CAR_JS5
 
-CARTEIRA_JS = CAR_JS1 + "\n" + CAR_JS2 + "\n" + CAR_JS3 + "\n" + CAR_JS4
+CARTEIRA_JS = CAR_JS1 + "\n" + CAR_JS2 + "\n" + CAR_JS3 + "\n" + CAR_JS4 + "\n" + CAR_JS5
 
 CARTEIRA_HTML = """
 <section id="vista-carteira" hidden aria-label="Carteira">
