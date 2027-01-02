@@ -180,26 +180,30 @@ function pedirMk(forcar){
  (MK.watch||[]).forEach(function(t){ lista.push(String(t).toUpperCase()); });
  var usados={}, fin=[];
  for(var i=0;i<lista.length && fin.length<25;i++){ var t0=lista[i]; if(!usados[t0]){ usados[t0]=1; fin.push(t0); } }
- var u=MK.url.replace(/\/+$/,'')+'/?t='+encodeURIComponent(fin.join(','))+'&r=5y&i=1mo'+(forcar?'&_='+agoraMs():'');
  MK.loading=true; MK.msg='A atualizar cotações…'; MK.erro=false; MK.ultPedido=agoraMs();
  renderMercado();
  var ctl=(typeof AbortController!=='undefined')?new AbortController():null;
- var tm=setTimeout(function(){ if(ctl) ctl.abort(); }, 18000);
- MK.pmt=fetch(u,{headers:{'X-Chave':MK.chave,'Accept':'application/json'},cache:'no-store',signal:ctl?ctl.signal:undefined})
-  .then(function(r){
+ var tm=setTimeout(function(){ if(ctl) ctl.abort(); }, 22000);
+ var base=MK.url.replace(/\/+$/,'')+'/?r=5y&i=1mo'+(forcar?'&_='+agoraMs()+'&':'&');
+ var cab={headers:{'X-Chave':MK.chave,'Accept':'application/json'},cache:'no-store',signal:ctl?ctl.signal:undefined};
+ var grupos=[]; for(var g=0; g<fin.length; g+=5) grupos.push(fin.slice(g,g+5));
+ MK.pmt=Promise.all(grupos.map(function(gr){
+  return fetch(base+'t='+encodeURIComponent(gr.join(',')), cab).then(function(r){
    if(r.status===401) throw new Error('Palavra-chave inválida');
    if(!r.ok) throw new Error('O serviço respondeu '+r.status);
    return r.json();
-  })
-  .then(function(j){
-   if(!j||!j.ok||!j.itens) throw new Error('Resposta inválida do serviço.');
+  });
+ }))
+  .then(function(respostas){
+   var recebidos={}, ts=0;
+   respostas.forEach(function(j){
+    if(!j||!j.ok||!j.itens) throw new Error('Resposta inválida do serviço.');
+    if(j.ts>ts) ts=j.ts;
+    for(var k in j.itens){ var it=j.itens[k]; if(it && it.p>0) recebidos[k]=it; }
+   });
    var velho=itens(), novo={};
-   for(var k in j.itens){
-    var it=j.itens[k];
-    if(it && it.p>0) novo[k]=it;
-    else if(velho[k]) novo[k]=velho[k];
-   }
-   MK.cache={ts:j.ts||agoraMs(), itens:novo};
+   fin.forEach(function(t){ if(recebidos[t]) novo[t]=recebidos[t]; else if(velho[t]) novo[t]=velho[t]; });
+   MK.cache={ts:ts||agoraMs(), itens:novo};
    gravarMk();
    avaliarAlertas();
    MK.msg='Cotações atualizadas às '+NS.dataHora(MK.cache.ts)+'.';
