@@ -70,7 +70,7 @@ function iniciar(){
  document.addEventListener('click',function(e){
   var t=e.target;if(!t||!t.closest)return;
   var vb=t.closest('[data-vista]');
-  if(vb){var vv=vb.getAttribute('data-vista')||'noticias',pv=vv==='portefolio',vn=document.getElementById('vista-noticias'),vp=document.getElementById('vista-portfolio');if(vn&&vp){vn.hidden=pv;vp.hidden=!pv;document.body.classList.toggle('ver-portfolio',pv);var vbs=document.querySelectorAll('.vistas button');for(var vi=0;vi<vbs.length;vi++){vbs[vi].setAttribute('aria-pressed',vbs[vi].getAttribute('data-vista')===vv?'true':'false');}window.scrollTo(0,0);}return}
+  if(vb){var vv=vb.getAttribute('data-vista')||'noticias',vistas=['noticias','portefolio','simulador'];if(vistas.indexOf(vv)<0)vv='noticias';var vok=false;for(var vi=0;vi<vistas.length;vi++){var ve=document.getElementById('vista-'+vistas[vi]);if(ve){ve.hidden=vistas[vi]!==vv;if(vistas[vi]===vv)vok=true;}}if(vok){document.body.classList.toggle('ver-portfolio',vv==='portefolio');document.body.classList.toggle('ver-simulador',vv==='simulador');var vbs=document.querySelectorAll('.vistas button');for(var vj=0;vj<vbs.length;vj++){vbs[vj].setAttribute('aria-pressed',vbs[vj].getAttribute('data-vista')===vv?'true':'false');}window.scrollTo(0,0);}return}
   var tm=t.closest('button.termo');
   if(tm){var tt=tm.getAttribute('data-termo')||'';abrirSheet(tt,gl[tt]||gl[tt.toLowerCase()]||'');return}
   var dv=t.closest('.dv-mes');
