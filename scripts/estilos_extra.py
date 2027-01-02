@@ -51,32 +51,7 @@ CSS_EXTRA = """
 .vistas::-webkit-scrollbar{display:none}
 .vistas button{flex:1 0 auto;font:inherit;font-size:.8rem;font-weight:700;padding:8px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer;white-space:nowrap}
 .vistas button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
-body.ver-portfolio nav.temas,body.ver-portfolio .filtros,body.ver-portfolio .barra,body.ver-simulador nav.temas,body.ver-simulador .filtros,body.ver-simulador .barra{display:none}
-.port-topo{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.port-topo h2{margin:0}
-.ver-port{font:inherit;font-size:.78rem;font-weight:700;background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:5px 12px;cursor:pointer}
-#vista-portfolio{margin-top:10px}
-.pf-topo h2{margin:0 0 2px;font-size:1.05rem}
-.pf-sub{margin:0 0 10px;color:var(--muted);font-size:.8rem}
-.pf-grelha{display:grid;gap:10px;grid-template-columns:1fr}
-@media(min-width:560px){.pf-grelha{grid-template-columns:1fr 1fr}}
-.pcartao{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow)}
-.pcab{display:flex;align-items:center;gap:10px;margin-bottom:8px}
-.pcab h3{margin:0;font-size:.98rem;line-height:1.2}
-.ptick{font-size:.74rem;color:var(--muted);font-weight:700}
-.pdados{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
-.plabel{display:block;font-size:.68rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:2px}
-.pdados strong{font-size:1rem}
-.pdados em{font-style:normal;font-weight:700;font-size:.8rem;margin-left:4px}
-.pdados em.sobe{color:var(--sobe)}
-.pdados em.desce{color:var(--desce)}
-.pdiv{font-size:.88rem;font-weight:600}
-.pnot{margin:0 0 8px;font-size:.84rem;line-height:1.4}
-.pnot a{color:var(--text);text-decoration:none;font-weight:600}
-.pnot a:hover{color:var(--accent);text-decoration:underline}
-.pf-sem{color:var(--muted)}
-.pcot{display:inline-block;font-size:.78rem;font-weight:700;color:var(--accent);text-decoration:none}
-
+body.ver-simulador nav.temas,body.ver-simulador .filtros,body.ver-simulador .barra{display:none}
 #vista-simulador{margin-top:10px}
 .sim-topo h2{margin:0 0 2px;font-size:1.05rem}
 .sim-sub{margin:0;color:var(--muted);font-size:.8rem;line-height:1.4}
@@ -91,6 +66,12 @@ body.ver-portfolio nav.temas,body.ver-portfolio .filtros,body.ver-portfolio .bar
 .sim-campo{flex:0 0 112px;display:flex;align-items:center;gap:2px;height:38px;padding:0 7px;border:1px solid var(--line);border-radius:9px;background:var(--bg)}
 .sim-campo span{flex:none;color:var(--muted);font-size:.78rem;font-weight:700}
 .sim-campo input{flex:1 1 auto;width:100%;min-width:0;height:100%;border:0;outline:0;background:none;color:var(--text);font:inherit;font-size:16px;font-weight:700;text-align:right;padding:0 0 0 3px;font-variant-numeric:tabular-nums;border-radius:0}
+.sim-total{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--accent);border-radius:12px;padding:9px 11px;margin-top:12px;box-shadow:var(--shadow)}
+.sim-total label{flex:1 1 auto;min-width:0;font-size:.84rem;font-weight:700;line-height:1.25}
+.sim-total label small{display:block;color:var(--muted);font-weight:600;font-size:.68rem;margin-top:1px}
+.sim-total .sim-campo{flex:0 0 132px;height:42px;border-color:var(--accent)}
+.sim-soma{margin:8px 2px 0;font-size:.76rem;font-weight:700;color:var(--muted);text-align:center}
+.sim-soma.aviso{color:var(--desce)}
 .sim-resultado{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 12px 12px;margin-top:10px;box-shadow:var(--shadow)}
 .sim-grafico-col{display:flex;flex-direction:column;align-items:center}
 .sim-grafico{position:relative;width:min(100%,280px);margin:0 auto}

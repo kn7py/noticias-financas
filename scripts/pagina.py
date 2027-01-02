@@ -9,7 +9,7 @@ from carteira import CARTEIRA_HTML, CARTEIRA_JS
 from config import FEEDS, LISBOA, MESES, MESES_LONGOS, TEMAS
 from dividendos import planilha_html
 from estilos import CSS, FAVICON
-from extras import empresas_filtros_html, portfolio_page_html, regiao_extras_html
+from extras import empresas_filtros_html, regiao_extras_html
 from glossario import dados_html, glossario_html, marcar, sheet_html
 from impacto import badges_html, e_portfolio, empresas_atributo, empresas_html, ma_atributo, porque_html
 from movimentos import bloco_movimentos
@@ -185,9 +185,6 @@ def gerar_html(por_tema: dict[str, list[dict]], agora: datetime, total: int, fal
     todos_itens = [x for _, x in destaques] + [n for l in listas.values() for n in l]
     mov_fortes = bloco_movimentos(extras.get("portfolio") or [], todos_itens)
     dividendos = planilha_html(extras.get("logos") or {})
-    vista_portfolio = portfolio_page_html(
-        extras.get("portfolio") or [], todos_itens, extras.get("logos") or {}, agora
-    )
     vista_simulador = simulador_page_html(extras.get("logos") or {})
     vista_carteira = CARTEIRA_HTML
 
@@ -264,7 +261,6 @@ def gerar_html(por_tema: dict[str, list[dict]], agora: datetime, total: int, fal
 </header>
 <div class="vistas" role="group" aria-label="Vistas">
   <button type="button" data-vista="noticias" aria-pressed="true">Notícias</button>
-  <button type="button" data-vista="portefolio" aria-pressed="false">O meu portefólio</button>
   <button type="button" data-vista="simulador" aria-pressed="false">Simulador</button>
   <button type="button" data-vista="carteira" aria-pressed="false">Carteira</button>
 </div>
@@ -293,7 +289,6 @@ def gerar_html(por_tema: dict[str, list[dict]], agora: datetime, total: int, fal
 {resumo_dia}
 {''.join(secoes)}
 </div>
-{vista_portfolio}
 {vista_simulador}
 {vista_carteira}
 <footer class="rodape">
